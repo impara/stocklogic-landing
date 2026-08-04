@@ -4,16 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StockLogic - Bundle Inventory Across Shopify Locations</title>
+    <title>StockLogic: Shopify Bundle Inventory Sync Across Locations</title>
     <meta name="description"
-        content="Keep Shopify bundle availability and component stock aligned at each Shopify-managed location, including routed, moved, and split orders.">
+        content="StockLogic syncs Shopify bundle availability with component stock at each enabled Shopify-managed location, with bottleneck checks and activity logs.">
     <link rel="canonical" href="https://stocklogic.amertech.online/">
     <meta name="google-site-verification" content="O4-k04comryHYUDVjLLnEe23MjUNS8N5uizZ_y0e1bE" />
     <!-- AI & Search SEO -->
     <meta name="keywords"
         content="Multi-location bundle inventory, Loop-Safe Inventory, Shopify Stock Automation, MBQ, StockLogic">
-    <meta property="og:title" content="StockLogic - Bundle Inventory Across Shopify Locations">
-    <meta property="og:description" content="Location-aware bundle availability and component deductions that follow Shopify fulfillment routing.">
+    <meta property="og:title" content="StockLogic: Shopify Bundle Inventory Sync Across Locations">
+    <meta property="og:description" content="Sync Shopify bundle availability with component stock at each enabled Shopify-managed location.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://stocklogic.amertech.online/">
     <meta property="og:image" content="/assets/Stocklogic-logo.jpg">
@@ -30,7 +30,7 @@
         "highPrice": "19",
         "priceCurrency": "USD"
       },
-      "description": "Bundle availability and component inventory synchronization across Shopify-managed locations."
+      "description": "Shopify bundle availability and component inventory synchronization across enabled Shopify-managed locations."
     }
     </script>
 
@@ -424,9 +424,9 @@
     <section class="hero text-center">
         <div class="container">
             <div class="badge">Multi-Location Bundle Inventory</div>
-            <h1>Bundle inventory aligned<br><span style="color: var(--primary);">at each enabled location.</span></h1>
-            <p>StockLogic calculates bundle availability from component stock at each enabled Shopify-managed
-                location, then deducts components where Shopify routes the order.</p>
+            <h1>StockLogic keeps Shopify bundle inventory<br><span style="color: var(--primary);">aligned by location.</span></h1>
+            <p>Calculate sellable bundle quantity from component stock, then deduct components at the enabled
+                Shopify-managed location fulfilling each order.</p>
             <a href="https://apps.shopify.com/stocklogic" class="btn"
                 onclick="trackStockLogicAppStoreClick('hero_cta', this);">Get Started for Free</a>
 
@@ -449,9 +449,9 @@
                 </div>
                 <div class="card">
                     <div style="font-size: 2.5rem; margin-bottom: 20px;">⚖️</div>
-                    <h3>Clean Order Data</h3>
-                    <p>StockLogic adjusts native inventory without adding dummy products or rewriting orders, so your
-                        order, tax, and revenue records remain untouched.</p>
+                    <h3>No Order-Line Workarounds</h3>
+                    <p>StockLogic adjusts native inventory without adding dummy products, component lines, or custom
+                        charges to customer orders.</p>
                 </div>
                 <div class="card">
                     <div style="font-size: 2.5rem; margin-bottom: 20px;">📱</div>
@@ -551,7 +551,7 @@
                     <h2 style="margin-bottom: 20px; font-size: 2.5rem; color: var(--bg-dark);">Inventory sync without
                         order clutter</h2>
                     <p style="font-size: 1.15rem; color: var(--text-sub); margin-bottom: 25px;">
-                        <strong>No Clutter. No Hacks. Just Logic.</strong>
+                        <strong>Keep bundle recipes out of customer orders.</strong>
                     </p>
                     <p style="font-size: 1.1rem; color: var(--text-sub); margin-bottom: 20px;">
                         StockLogic does not add hidden products, $0 line items, or component lines to customer orders.
@@ -560,6 +560,10 @@
                     <p style="font-size: 1.1rem; color: var(--text-sub);">
                         Your downstream systems continue to receive the order Shopify created, while component stock is
                         adjusted through Shopify's inventory API at the assigned location.
+                    </p>
+                    <p style="font-size: 1.1rem; color: var(--text-sub); margin-top: 20px;">
+                        StockLogic handles backend inventory for fixed bundle recipes. It does not add a customer-facing
+                        mix-and-match picker, build-a-box interface, or product-options form.
                     </p>
                 </div>
                 <div
@@ -656,7 +660,8 @@
         <div class="container text-center">
             <h2>Why bundle inventory becomes unreliable</h2>
             <p style="color: var(--text-sub); max-width: 700px; margin: 0 auto 50px; font-size: 1.125rem;">A bundle is
-                only sellable when every required component is available at the location fulfilling the order.</p>
+                only sellable when every required component is available at the location fulfilling the order. StockLogic
+                is designed for fixed bundles, kits, gift sets, and multipacks made from existing component SKUs.</p>
             <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
                 <div class="card">
                     <div style="font-size: 2.5rem; margin-bottom: 20px;">🔄</div>
@@ -688,9 +693,19 @@
             <h2 style="margin-bottom: 40px;">Multi-location bundle FAQ</h2>
             <div style="max-width: 800px; margin: 0 auto;">
                 <div class="faq-item">
+                    <strong>Does StockLogic create bundles on the storefront?</strong>
+                    <p>No. StockLogic maps an existing bundle variant to its component variants for backend inventory
+                        sync. It does not add a bundle builder, mix-and-match picker, or product-options interface.</p>
+                </div>
+                <div class="faq-item">
+                    <strong>How is bundle availability calculated?</strong>
+                    <p>StockLogic calculates how many complete bundles the available component quantities can support at
+                        each enabled location. The component with the lowest build capacity is the bottleneck.</p>
+                </div>
+                <div class="faq-item">
                     <strong>Does StockLogic change my orders?</strong>
-                    <p>No. StockLogic uses Shopify inventory mutations and does not add component lines or dummy items
-                        to the order. Taxes, revenue, and the customer-facing order remain unchanged.</p>
+                    <p>No. StockLogic uses Shopify inventory mutations and does not add component lines, dummy items,
+                        or custom charges to the customer-facing order.</p>
                 </div>
                 <div class="faq-item">
                     <strong>What happens when two inventory updates arrive together?</strong>
