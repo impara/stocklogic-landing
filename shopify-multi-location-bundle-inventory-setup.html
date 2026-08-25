@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopify Multi-Location Bundle Inventory Setup | StockLogic</title>
+<meta name="description" content="Set up Shopify bundle inventory by location, calculate component-based availability, test fulfillment routing, and troubleshoot incompatible locations.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://stocklogic.amertech.online/shopify-multi-location-bundle-inventory-setup.html">
+<meta property="og:title" content="Shopify Multi-Location Bundle Inventory Setup | StockLogic">
+<meta property="og:description" content="Set up Shopify bundle inventory by location, calculate component-based availability, test fulfillment routing, and troubleshoot incompatible locations.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://stocklogic.amertech.online/shopify-multi-location-bundle-inventory-setup.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://stocklogic.amertech.online/shopify-multi-location-bundle-inventory-setup.html#webpage","url":"https://stocklogic.amertech.online/shopify-multi-location-bundle-inventory-setup.html","name":"Shopify Multi-Location Bundle Inventory Setup | StockLogic","description":"Set up Shopify bundle inventory by location, calculate component-based availability, test fulfillment routing, and troubleshoot incompatible locations.","datePublished":"2026-08-25","dateModified":"2026-08-25","isPartOf":{"@id":"https://stocklogic.amertech.online/#website"}},{"@type":"BreadcrumbList","@id":"https://stocklogic.amertech.online/shopify-multi-location-bundle-inventory-setup.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"StockLogic","item":"https://stocklogic.amertech.online/"},{"@type":"ListItem","position":2,"name":"Resources","item":"https://stocklogic.amertech.online/resources.html"},{"@type":"ListItem","position":3,"name":"Multi-location bundle inventory setup","item":"https://stocklogic.amertech.online/shopify-multi-location-bundle-inventory-setup.html"}]},{"@type":"FAQPage","@id":"https://stocklogic.amertech.online/shopify-multi-location-bundle-inventory-setup.html#faq","mainEntity":[{"@type":"Question","name":"Does Shopify track bundle inventory separately by location?","acceptedAnswer":{"@type":"Answer","text":"Shopify tracks ordinary product inventory separately by location, but Shopify's first-party Bundles app reports bundle inventory from overall stock rather than location-level bundle inventory. StockLogic uses a distinct parent variant and fixed component recipe, then calculates buildable quantity separately at each enabled Shopify-managed location."}},{"@type":"Question","name":"What determines bundle availability at a location?","acceptedAnswer":{"@type":"Answer","text":"The component with the lowest buildable quantity is the bottleneck. The calculation also needs to account for how many units of each component the recipe requires and any safety buffer reserved from component stock."}},{"@type":"Question","name":"Can one component be used in several bundles?","acceptedAnswer":{"@type":"Answer","text":"Yes, a component variant can be part of several fixed bundle recipes and can also sell individually. Test the combined workflow carefully because every sale or stock adjustment can change the availability of multiple bundles."}},{"@type":"Question","name":"Does StockLogic adjust inventory at 3PL locations?","acceptedAnswer":{"@type":"Answer","text":"No. StockLogic detects fulfillment-service and third-party or 3PL assignments but does not adjust inventory at those locations. Its inventory adjustments are scoped to enabled Shopify-managed locations."}},{"@type":"Question","name":"Does StockLogic create a build-a-box storefront?","acceptedAnswer":{"@type":"Answer","text":"No. StockLogic handles backend component and bundle inventory for fixed recipes. It does not create mix-and-match pickers, product-options forms, or customer-facing build-a-box interfaces."}},{"@type":"Question","name":"How should I test multi-location bundle inventory?","acceptedAnswer":{"@type":"Answer","text":"Change component stock at one location, place a bundle test order, confirm Shopify's assigned fulfillment location, test a move or split if your workflow uses one, and review the location-aware activity log after each step."}}]}]}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PCQF8J158C"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-PCQF8J158C');
+function trackStockLogicAppStoreClick(location, element){
+  if (typeof gtag !== 'function') return;
+  gtag('event', 'app_store_click', {app:'stocklogic', location:location, page_path:window.location.pathname, cta_text:element ? element.textContent.trim() : ''});
+}
+</script>
+<style>
+:root{--primary:#008060;--primary-dark:#004c3f;--text-main:#202223;--text-sub:#5f6368;--bg-light:#f6f6f7;--border:#e1e3e5;--white:#fff}
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;margin:0;color:var(--text-main);line-height:1.68;background:var(--white)}
+a{color:var(--primary)}
+.site-header{max-width:980px;margin:0 auto;padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.brand{font-weight:700;text-decoration:none;color:var(--primary)}
+.header-cta,.primary-cta{display:inline-block;background:var(--primary);color:#fff;text-decoration:none;padding:.65rem 1rem;border-radius:.5rem;font-weight:650}
+.breadcrumbs{font-size:.92rem;color:var(--text-sub);margin-bottom:1.5rem}
+.container{max-width:820px;margin:0 auto;padding:2.5rem 1.5rem 3.5rem}
+h1{color:var(--primary-dark);font-size:clamp(2rem,5vw,3.15rem);line-height:1.12;margin:.25rem 0 1.25rem}
+h2{color:var(--primary-dark);font-size:1.65rem;line-height:1.25;margin-top:2.7rem}
+h3{font-size:1.18rem;line-height:1.35;margin-top:1.8rem}
+p{margin:.85rem 0} ul,ol{padding-left:1.5rem} li{margin:.35rem 0}
+code{background:#eef2f1;padding:.15rem .35rem;border-radius:.3rem;overflow-wrap:anywhere}
+blockquote{border-left:3px solid var(--primary);margin:1rem 0;padding-left:1rem;color:var(--text-sub)}
+.task-list-item{list-style:none;margin-left:-1.25rem}
+.article-meta{color:var(--text-sub);font-size:.95rem;margin-bottom:1.5rem}
+.cta-box{margin-top:2.5rem;padding:1.5rem;border:1px solid var(--border);background:var(--bg-light);border-radius:.8rem}
+.site-footer{max-width:820px;margin:0 auto;padding:1.5rem;border-top:1px solid var(--border);color:var(--text-sub)}
+@media(max-width:640px){.site-header{padding:.85rem 1rem}.container{padding:2rem 1rem 3rem}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="StockLogic home">StockLogic</a>
+  <a class="header-cta" href="https://apps.shopify.com/stocklogic?utm_source=seo&amp;utm_medium=page&amp;utm_campaign=shopify-multi-location-bundle-inventory-setup" rel="noopener" onclick="trackStockLogicAppStoreClick('nav_install', this)">Install app</a>
+</header>
+<main class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">StockLogic</a> / <a href="/resources.html">Resources</a> / Multi-location bundle inventory</nav>
+<div class="article-meta">Published August 25, 2026 · StockLogic resource guide</div>
+<h1 id="shopify-multi-location-bundle-inventory-setup-guide">Shopify multi-location bundle inventory setup guide</h1>
+<p>A fixed-recipe bundle managed with location-aware inventory sync can be available at one Shopify location and unavailable at another. The difference depends on the component stock held at each location, not just the total stock across the store.</p>
+<p>For example, a starter kit might require:</p>
+<ul>
+<li>2 bottles</li>
+<li>1 pump</li>
+<li>1 printed guide</li>
+</ul>
+<p>Warehouse A may have enough stock for 12 complete kits while Warehouse B can build only 3. A useful multi-location bundle setup should keep those quantities separate, then deduct components at the location Shopify assigns to fulfill the order.</p>
+<p>This guide explains how to prepare that setup, calculate bundle availability by location, test order routing, and troubleshoot the most common configuration problems.</p>
+<p>This guide covers <strong>StockLogic fixed recipes</strong>, where a distinct Shopify variant is the bundle parent. It does not describe bundles created with Shopify's first-party Bundles app. Shopify states that ordinary product inventory is <a href="https://help.shopify.com/en/manual/products/inventory/setup/multi-managed-inventory">tracked separately by location</a>, while <a href="https://help.shopify.com/en/manual/products/bundles/shopify-bundles">Shopify Bundles availability is based on overall stock</a> rather than location-level bundle inventory. Keep that distinction in mind when comparing setup instructions.</p>
+<h2 id="what-multi-location-bundle-inventory-means">What multi-location bundle inventory means</h2>
+<p>Multi-location bundle inventory connects one sellable bundle variant to the component variants required to pack it at each enabled location.</p>
+<p>The important rule is simple: <strong>calculate and update each location independently</strong>.</p>
+<p>Adding stock from every warehouse into one store-wide bundle quantity can create a misleading result. A customer order cannot necessarily be fulfilled from a combined pool when no single location holds all the required components.</p>
+<p>A location-aware workflow should answer four separate questions:</p>
+<ol>
+<li>Which locations stock the bundle parent and every required component?</li>
+<li>How many complete bundles can each location build?</li>
+<li>Which location did Shopify assign to fulfill a particular order?</li>
+<li>What changed when Shopify moved or split that fulfillment assignment?</li>
+</ol>
+<h2 id="before-you-create-the-bundle-recipe">Before you create the bundle recipe</h2>
+<p>Prepare the Shopify catalog and location data first. This prevents most setup failures.</p>
+<h3 id="1-use-a-distinct-bundle-variant">1. Use a distinct bundle variant</h3>
+<p>Create or choose the Shopify product variant customers will buy as the bundle. StockLogic treats this as the bundle parent and maps it to existing component variants.</p>
+<p>The app handles backend inventory for fixed recipes. It does not create a customer-facing build-a-box interface, mix-and-match picker, product-options form, or checkout price add-on.</p>
+<h3 id="2-identify-the-exact-component-variants">2. Identify the exact component variants</h3>
+<p>Map the variants that operations will actually pick and pack. Product-level mappings are not precise enough when size, color, flavor, or finish has its own inventory.</p>
+<p>Record the quantity of each component required for one bundle. A six-pack made from one base SKU needs a component quantity of 6, not 1.</p>
+<h3 id="3-activate-inventory-at-every-intended-location">3. Activate inventory at every intended location</h3>
+<p>The bundle parent and every mapped component must have an active Shopify inventory level at a location before that location can host the recipe.</p>
+<p>StockLogic does not activate missing inventory levels automatically. If one component is inactive at Warehouse B, Warehouse B should be treated as incompatible until that inventory level is activated in Shopify Admin.</p>
+<h3 id="4-confirm-the-location-type">4. Confirm the location type</h3>
+<p>StockLogic supports inventory adjustments at enabled Shopify-managed locations.</p>
+<p>Locations owned by fulfillment services, including third-party and 3PL locations, are detected but intentionally not adjusted. Route the bundle through Shopify-managed locations if you want StockLogic to apply component deductions.</p>
+<h2 id="how-to-set-up-bundle-inventory-across-shopify-locations">How to set up bundle inventory across Shopify locations</h2>
+<h3 id="step-1-choose-the-bundle-parent">Step 1: Choose the bundle parent</h3>
+<p>Open StockLogic in Shopify Admin, create a bundle recipe, and select the bundle product variant customers will order.</p>
+<p>Use a parent variant that has Shopify inventory tracking enabled at the locations where the bundle will be sold.</p>
+<h3 id="step-2-add-the-component-variants">Step 2: Add the component variants</h3>
+<p>Add each required component variant and enter the quantity used in one bundle.</p>
+<p>For a coffee gift set, the recipe might be:</p>
+<ul>
+<li>1 × coffee bag</li>
+<li>2 × mug</li>
+<li>1 × gift box</li>
+</ul>
+<p>If any component runs out, that component limits how many complete gift sets the location can build.</p>
+<h3 id="step-3-add-an-optional-safety-buffer">Step 3: Add an optional safety buffer</h3>
+<p>A safety buffer reserves part of the component stock before bundle availability is calculated.</p>
+<p>If a component has 10 units and a buffer of 2, the bundle calculation uses 8 units. A buffer can be useful when the same component sells individually, receives frequent manual adjustments, or needs a small operational reserve.</p>
+<p>A buffer reduces the quantity exposed through the bundle calculation; it does not create physical stock or guarantee that another system will not change inventory.</p>
+<h3 id="step-4-enable-compatible-shopify-managed-locations">Step 4: Enable compatible Shopify-managed locations</h3>
+<p>Choose the locations where the bundle parent and all required components have active inventory levels.</p>
+<p>For a new recipe, review every discovered location instead of assuming that the same product setup exists everywhere. A location can be compatible even when its current on-hand quantity is zero, but the required inventory items still need to be active there.</p>
+<h3 id="step-5-save-the-recipe-and-review-the-calculated-availability">Step 5: Save the recipe and review the calculated availability</h3>
+<p>StockLogic calculates the maximum buildable quantity for each enabled location from its component stock, recipe quantities, and buffer.</p>
+<p>For each component:</p>
+<p><code>buildable quantity = floor(max(0, available component stock - buffer) / quantity required per bundle)</code></p>
+<p>The lowest result is the location's bottleneck and sets the bundle availability for that location.</p>
+<p>Example at Warehouse A:</p>
+<ul>
+<li>20 coffee bags ÷ 1 per gift set = 20</li>
+<li>15 mugs ÷ 2 per gift set = 7 complete sets</li>
+<li>30 gift boxes ÷ 1 per gift set = 30</li>
+</ul>
+<p>The bundle availability at Warehouse A is 7 because mugs are the bottleneck. Warehouse B is calculated separately from Warehouse B stock.</p>
+<h2 id="test-the-setup-before-relying-on-it">Test the setup before relying on it</h2>
+<p>Start with a low-risk bundle and verify the workflow end to end.</p>
+<h3 id="test-a-component-stock-change">Test a component stock change</h3>
+<ol>
+<li>Note the current bundle quantity at two enabled locations.</li>
+<li>Change one component's inventory at Location A.</li>
+<li>Confirm the bundle quantity changes at Location A.</li>
+<li>Confirm Location B is unchanged.</li>
+<li>Open the StockLogic activity log and review the component, location, and calculated quantity.</li>
+</ol>
+<h3 id="test-a-bundle-order">Test a bundle order</h3>
+<ol>
+<li>Place a test order containing the bundle.</li>
+<li>Wait for Shopify to assign the fulfillment location.</li>
+<li>Confirm component deductions appear only at that Shopify-managed location.</li>
+<li>Confirm other enabled locations remain unchanged.</li>
+<li>Review the activity log for the assigned-location operation.</li>
+</ol>
+<p>Shopify can create an order before fulfillment routing is complete. StockLogic waits for the assignment rather than guessing a warehouse. A short delay before the component deduction can therefore reflect routing timing rather than a broken recipe.</p>
+<h3 id="test-a-fulfillment-move-or-split">Test a fulfillment move or split</h3>
+<p>If your operations workflow moves unfulfilled orders between locations, test that path too.</p>
+<p>After Shopify changes the assignment, confirm that the component allocation is reconciled against the current routing. For split fulfillment, confirm the activity log reflects the locations Shopify assigned rather than applying the full recipe to every warehouse.</p>
+<h3 id="test-cancellation-or-refund-restock">Test cancellation or refund restock</h3>
+<p>Cancel the test order or use Shopify's refund-and-restock flow, then verify that the component quantities are restored through the supported Shopify lifecycle.</p>
+<p>Do not assume every standalone returns workflow emits the same events. If a returns app uses a separate stock process, test that integration before relying on it for bundle component restoration.</p>
+<h2 id="common-multi-location-bundle-inventory-problems">Common multi-location bundle inventory problems</h2>
+<h3 id="a-location-is-missing-from-the-bundle-editor">A location is missing from the bundle editor</h3>
+<p>Check whether the bundle parent and every component inventory item are active at that location. StockLogic excludes a location when the complete recipe cannot be represented there.</p>
+<p>Activate the missing inventory levels in Shopify Admin, then refresh the location discovery or re-save the recipe.</p>
+<h3 id="a-fulfillment-service-or-3pl-location-is-excluded">A fulfillment-service or 3PL location is excluded</h3>
+<p>This is an intentional scope boundary, not a partial setup. StockLogic does not adjust inventory owned by fulfillment services.</p>
+<p>Keep the mapping disabled or route the bundle through a Shopify-managed location. Do not present a 3PL location as supported simply because Shopify exposes it in the location list.</p>
+<h3 id="an-order-exists-but-components-have-not-changed-yet">An order exists but components have not changed yet</h3>
+<p>Shopify may not have completed fulfillment routing when the order webhook arrives. Check the activity log for a routing-incomplete status and allow the routing event or retry path to resolve it.</p>
+<p>If the order remains unresolved, inspect Shopify's fulfillment assignment rather than manually deducting components at a guessed location.</p>
+<h3 id="only-one-location-updates">Only one location updates</h3>
+<p>Confirm that the recipe is enabled at the other location and that every inventory item remains active there. Then change component stock specifically at the location you want to test.</p>
+<p>A location-aware system should not copy one warehouse's bundle quantity to every other warehouse.</p>
+<h3 id="bundle-availability-is-lower-than-expected">Bundle availability is lower than expected</h3>
+<p>Review the bottleneck component, quantity required per bundle, and configured buffer at that location.</p>
+<p>A component with 11 units may support only 5 bundles when the recipe needs 2 units per bundle. A safety buffer can lower the result further.</p>
+<h3 id="another-inventory-app-also-writes-the-same-items">Another inventory app also writes the same items</h3>
+<p>Multiple systems can react to the same Shopify inventory change. Decide which system owns each update path and review activity in both tools.</p>
+<p>StockLogic uses loop and concurrency guardrails, but no bundle app can promise correct results when several uncoordinated systems continuously overwrite the same inventory items. Test the combined workflow with representative orders and manual adjustments.</p>
+<h2 id="a-practical-launch-checklist">A practical launch checklist</h2>
+<p>Before enabling the recipe on higher-volume products, confirm:</p>
+<ul>
+<li>[ ] The bundle parent and exact component variants are correct.</li>
+<li>[ ] Component quantities match the physical packing recipe.</li>
+<li>[ ] Every enabled location is Shopify-managed.</li>
+<li>[ ] The parent and all components have active inventory levels at each enabled location.</li>
+<li>[ ] Safety buffers are intentional and documented.</li>
+<li>[ ] Component changes update only the affected location.</li>
+<li>[ ] A test bundle order deducts components at Shopify's assigned location.</li>
+<li>[ ] Fulfillment moves or splits behave as expected for your workflow.</li>
+<li>[ ] Cancellation or refund restock has been tested.</li>
+<li>[ ] The activity log gives staff enough evidence to investigate a mismatch.</li>
+<li>[ ] Other inventory, ERP, returns, or fulfillment apps have been tested alongside the bundle workflow.</li>
+</ul>
+<h2 id="when-stocklogic-fits-this-workflow">When StockLogic fits this workflow</h2>
+<p>StockLogic is designed for fixed bundles, kits, gift sets, and multipacks made from existing Shopify component variants.</p>
+<p>It focuses on backend inventory operations:</p>
+<ul>
+<li>calculate bundle availability independently at each enabled Shopify-managed location</li>
+<li>update Shopify's native bundle inventory levels from component stock</li>
+<li>deduct components at Shopify's assigned fulfillment location</li>
+<li>reconcile fulfillment moves and splits</li>
+<li>apply optional safety buffers</li>
+<li>show location-aware inventory activity</li>
+<li>avoid storefront theme code and extra customer-facing order lines</li>
+</ul>
+<p>StockLogic is not a universal bundle builder, product-options app, warehouse management system, or 3PL inventory connector. If your main need is a customer-facing mix-and-match experience, use a storefront bundle builder for that layer. If your main need is component inventory sync for a fixed recipe, StockLogic may be useful to compare.</p>
+<p>StockLogic currently supports shops with up to 250 locations. Shops with more than 250 locations should contact support before creating bundle recipes; the app does not apply a partial location list.</p>
+<p>For Shopify's underlying location behavior, see <a href="https://help.shopify.com/en/manual/products/inventory/setup/multi-managed-inventory">Shopify's multi-location inventory guide</a>. You can also review <a href="https://stocklogic.amertech.online/resources.html">StockLogic's other bundle inventory resources</a>.</p>
+<p><a href="https://apps.shopify.com/stocklogic">View StockLogic on the Shopify App Store</a></p>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 id="does-shopify-track-bundle-inventory-separately-by-location">Does Shopify track bundle inventory separately by location?</h3>
+<p>Shopify tracks ordinary product inventory separately by location, but Shopify's first-party Bundles app reports bundle inventory from overall stock rather than location-level bundle inventory. StockLogic uses a distinct parent variant and fixed component recipe, then calculates buildable quantity separately at each enabled Shopify-managed location.</p>
+<h3 id="what-determines-bundle-availability-at-a-location">What determines bundle availability at a location?</h3>
+<p>The component with the lowest buildable quantity is the bottleneck. The calculation also needs to account for how many units of each component the recipe requires and any safety buffer reserved from component stock.</p>
+<h3 id="can-one-component-be-used-in-several-bundles">Can one component be used in several bundles?</h3>
+<p>Yes, a component variant can be part of several fixed bundle recipes and can also sell individually. Test the combined workflow carefully because every sale or stock adjustment can change the availability of multiple bundles.</p>
+<h3 id="does-stocklogic-adjust-inventory-at-3pl-locations">Does StockLogic adjust inventory at 3PL locations?</h3>
+<p>No. StockLogic detects fulfillment-service and third-party or 3PL assignments but does not adjust inventory at those locations. Its inventory adjustments are scoped to enabled Shopify-managed locations.</p>
+<h3 id="does-stocklogic-create-a-build-a-box-storefront">Does StockLogic create a build-a-box storefront?</h3>
+<p>No. StockLogic handles backend component and bundle inventory for fixed recipes. It does not create mix-and-match pickers, product-options forms, or customer-facing build-a-box interfaces.</p>
+<h3 id="how-should-i-test-multi-location-bundle-inventory">How should I test multi-location bundle inventory?</h3>
+<p>Change component stock at one location, place a bundle test order, confirm Shopify's assigned fulfillment location, test a move or split if your workflow uses one, and review the location-aware activity log after each step.</p>
+<div class="cta-box">
+  <strong>Need backend inventory sync for fixed Shopify bundles?</strong>
+  <p>Compare StockLogic with your current component and fulfillment workflow.</p>
+  <a class="primary-cta" href="https://apps.shopify.com/stocklogic?utm_source=seo&amp;utm_medium=page&amp;utm_campaign=shopify-multi-location-bundle-inventory-setup" rel="noopener" onclick="trackStockLogicAppStoreClick('footer_install', this)">View StockLogic on the Shopify App Store</a>
+</div>
+</main>
+<footer class="site-footer"><p><a href="/">StockLogic home</a> · <a href="/resources.html">Resources</a> · <a href="/privacy.html">Privacy</a></p></footer>
+</body>
+</html>
