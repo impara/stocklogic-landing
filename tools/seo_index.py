@@ -154,10 +154,12 @@ h1 {{ color: var(--primary-dark); font-size: clamp(2rem, 5vw, 3rem); line-height
 .resource-card p {{ color: var(--text-sub); margin: 0; }}
 .site-footer {{ padding-top: 1.5rem; padding-bottom: 1.5rem; border-top: 1px solid var(--border); color: var(--text-sub); }}
 </style>
+<link rel="icon" type="image/svg+xml" href="/assets/stocklogic-icon.svg">
+<link rel="stylesheet" href="/assets/brand.css">
 </head>
 <body>
 <header class=\"site-header\">
-  <a class=\"brand\" href=\"/\" aria-label=\"StockLogic home\">StockLogic</a>
+  <a class="brand" href="/" aria-label="StockLogic home"><img src="/assets/stocklogic-light.svg" width="165" height="34" alt="StockLogic"></a>
   <a class=\"header-cta\" href=\"https://apps.shopify.com/stocklogic\" rel=\"noopener\">Install app</a>
 </header>
 <main class=\"container\">

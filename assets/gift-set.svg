@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 136" fill="#093d36">
+  <defs>
+    <g id="bag">
+      <path d="M4 3Q4 0 7 0H46Q49 0 49 3L48 14L54 75H0L5 14Z" fill="#ffac76"/>
+      <path d="M5 10H48M4 15H48" fill="none" stroke="#84412b" stroke-width="2"/>
+      <circle cx="26" cy="40" r="16" fill="#faf7ed"/>
+      <g transform="rotate(32 26 40)"><ellipse cx="26" cy="40" rx="6.5" ry="11" fill="#703620"/><path d="M26 28C20 37 32 43 26 52" fill="none" stroke="#faf7ed" stroke-width="1.7"/></g>
+    </g>
+  </defs>
+  <ellipse cx="90" cy="122" rx="79" ry="8" opacity=".14"/>
+  <path d="M23 60L46 42H133L156 60V104H23Z" fill="#5b8745"/>
+  <use href="#bag" transform="translate(31 17) rotate(-7 27 72)"/>
+  <use href="#bag" transform="translate(91 7) rotate(8 27 72)"/>
+  <rect x="23" y="69" width="133" height="54" rx="5" fill="#b2d967"/>
+  <rect x="17" y="64" width="145" height="17" rx="3" fill="#d6fa85"/>
+  <path d="M79 64H99V123H79Z"/>
+  <path d="M89 70C34 66 66 29 89 70C112 29 144 66 89 70Z" fill="none" stroke="#093d36" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="89" cy="68" r="7"/>
+</svg>

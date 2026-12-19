@@ -1,0 +1,15 @@
+/* Keep article navigation usable when the logo and links share a narrow row. */
+body { --primary: #106451; --primary-dark: #093d36; --bg-dark: #093d36; --text-sub: #4a615b; --bg-light: #edf5ef; overflow-wrap: anywhere; }
+header.site-header, header .container, header .flex { flex-wrap: wrap; gap: .75rem; }
+header a.logo, header a.brand { display: block; line-height: 0; }
+header .logo img, header .brand img { width: clamp(124px, 24vw, 165px); height: auto; }
+header a.btn, header .header-cta { min-height: 44px; box-sizing: border-box; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+@media (max-width: 520px) {
+    header a.btn, header .header-cta { padding: .65rem .8rem; font-size: .9rem; }
+    header .flex .flex { width: 100%; justify-content: space-between; }
+    .cta-box, .highlight-box { padding: 1.25rem; }
+    article h1 { font-size: 2rem; }
+    .resource-grid { grid-template-columns: minmax(0, 1fr); }
+    table, table.comparison-table { display: block; max-width: 100%; overflow-x: auto; }
+}

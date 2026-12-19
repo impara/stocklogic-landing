@@ -1,22 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StockLogic: Shopify Bundle Inventory Sync Across Locations</title>
-    <meta name="description"
-        content="StockLogic syncs Shopify bundle availability with component stock at each enabled Shopify-managed location, with bottleneck checks and activity logs.">
+    <meta name="description" content="See how many bundles each Shopify-managed location can sell. StockLogic syncs bundle quantities with component stock and follows Shopify's fulfillment assignments.">
     <link rel="canonical" href="https://stocklogic.amertech.online/">
-    <meta name="google-site-verification" content="O4-k04comryHYUDVjLLnEe23MjUNS8N5uizZ_y0e1bE" />
-    <!-- AI & Search SEO -->
-    <meta name="keywords"
-        content="Multi-location bundle inventory, Loop-Safe Inventory, Shopify Stock Automation, MBQ, StockLogic">
+    <link rel="icon" type="image/svg+xml" href="/assets/stocklogic-icon.svg">
+    <link rel="stylesheet" href="/assets/home.css">
+    <meta name="google-site-verification" content="O4-k04comryHYUDVjLLnEe23MjUNS8N5uizZ_y0e1bE">
     <meta property="og:title" content="StockLogic: Shopify Bundle Inventory Sync Across Locations">
     <meta property="og:description" content="Sync Shopify bundle availability with component stock at each enabled Shopify-managed location.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://stocklogic.amertech.online/">
-    <meta property="og:image" content="/assets/Stocklogic-logo.jpg">
+    <meta property="og:image" content="https://stocklogic.amertech.online/assets/coffee-demo.png">
+    <meta property="og:image:alt" content="StockLogic coffee gift set demo: how many bundles can you sell at each location?">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -33,14 +31,12 @@
       "description": "Shopify bundle availability and component inventory synchronization across enabled Shopify-managed locations."
     }
     </script>
-
-    <!-- Google tag (gtag.js) -->
+    <!-- Existing GA4 tag: Google updates this property-specific script in place. -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-PCQF8J158C"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag() { dataLayer.push(arguments); }
         gtag('js', new Date());
-
         gtag('config', 'G-PCQF8J158C');
         function trackStockLogicAppStoreClick(location, element) {
             if (typeof gtag !== 'function') return;
@@ -52,708 +48,135 @@
             });
         }
     </script>
-
-    <style>
-        :root {
-            --primary: #008060;
-            --primary-dark: #004c3f;
-            --accent: #5c6ac4;
-            --text-main: #202223;
-            --text-sub: #6d7175;
-            --bg-light: #f6f6f7;
-            --bg-dark: #002e25;
-            --white: #ffffff;
-            --border: #e1e3e5;
-            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-            --radius: 8px;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-
-        body {
-            color: var(--text-main);
-            line-height: 1.5;
-            background: var(--white);
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-        .flex {
-            display: flex;
-            align-items: center;
-        }
-
-        .justify-between {
-            justify-content: space-between;
-        }
-
-        header {
-            padding: 20px 0;
-            background: var(--white);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .logo {
-            font-weight: 700;
-            font-size: 1.5rem;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .logo img {
-            height: 40px;
-            border-radius: 4px;
-        }
-
-        .header-blog {
-            padding: 10px 20px;
-            font-size: 0.9rem;
-            color: var(--primary);
-            font-weight: 600;
-            text-decoration: none;
-            border: 1px solid var(--primary);
-            border-radius: var(--radius);
-            transition: 0.2s;
-        }
-
-        .header-blog:hover {
-            background: var(--bg-light);
-        }
-
-        .hero {
-            padding: 120px 0 80px;
-            background: radial-gradient(circle at top center, #f1f8f5 0%, #ffffff 80%);
-        }
-
-        .hero h1 {
-            font-size: 3.75rem;
-            font-weight: 800;
-            margin-bottom: 1.5rem;
-            color: var(--bg-dark);
-            line-height: 1.1;
-        }
-
-        .hero p {
-            font-size: 1.5rem;
-            color: var(--text-sub);
-            max-width: 800px;
-            margin: 0 auto 2.5rem;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 6px 12px;
-            background: #e3f1df;
-            color: var(--primary);
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.875rem;
-            margin-bottom: 20px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .btn {
-            display: inline-block;
-            background: var(--primary);
-            color: white;
-            padding: 18px 36px;
-            border-radius: var(--radius);
-            font-weight: 600;
-            text-decoration: none;
-            transition: 0.2s;
-            border: none;
-            cursor: pointer;
-            font-size: 1.125rem;
-        }
-
-        .btn:hover {
-            background: var(--primary-dark);
-            transform: translateY(-2px);
-        }
-
-        .features {
-            padding: 100px 0;
-            border-top: 1px solid var(--border);
-        }
-
-        h2 {
-            font-size: 2.5rem;
-            color: var(--bg-dark);
-            margin-bottom: 50px;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 40px;
-        }
-
-        .card {
-            padding: 40px;
-            background: var(--bg-light);
-            border-radius: 16px;
-            transition: 0.3s;
-            text-align: left;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            background: #fff;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
-        }
-
-        .card h3 {
-            margin-bottom: 15px;
-            color: var(--primary);
-            font-size: 1.5rem;
-        }
-
-        .under-the-hood {
-            padding: 100px 0;
-            background: var(--bg-dark);
-            color: white;
-        }
-
-        .under-the-hood h2 {
-            color: white;
-        }
-
-        .diagram-container {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 50px;
-            border-radius: 24px;
-            margin-top: 40px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .diagram-svg {
-            max-width: 800px;
-            width: 100%;
-            margin: 0 auto;
-            display: block;
-        }
-
-        .log-mockup {
-            background: #1a1c1d;
-            padding: 30px;
-            border-radius: 12px;
-            font-family: 'Courier New', monospace;
-            text-align: left;
-            margin-top: 50px;
-            border-left: 4px solid var(--accent);
-        }
-
-        .log-entry {
-            margin-bottom: 10px;
-            font-size: 0.9rem;
-        }
-
-        .log-time {
-            color: #6d7175;
-            margin-right: 15px;
-        }
-
-        .log-msg {
-            color: #fff;
-        }
-
-        .log-highlight {
-            color: #9cfba9;
-        }
-
-        .video-container {
-            max-width: 900px;
-            margin: 80px auto 0;
-            border-radius: 24px;
-            overflow: hidden;
-            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.25);
-            border: 8px solid white;
-        }
-
-        .video-container iframe {
-            display: block;
-            width: 100%;
-            height: auto;
-            aspect-ratio: 16 / 9;
-        }
-
-        .pricing {
-            padding: 100px 0;
-            background: var(--white);
-        }
-
-        .p-grid {
-            display: flex;
-            gap: 30px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-top: 50px;
-        }
-
-        .p-card {
-            background: var(--bg-light);
-            color: var(--text-main);
-            padding: 50px;
-            border-radius: 24px;
-            width: 380px;
-            text-align: left;
-            border: 1px solid var(--border);
-            transition: 0.3s;
-        }
-
-        .p-card.featured {
-            border: 2px solid var(--primary);
-            position: relative;
-            background: white;
-            transform: scale(1.05);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-        }
-
-        .p-card.featured::after {
-            content: 'BEST FOR GROWTH';
-            position: absolute;
-            top: -15px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--primary);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 700;
-        }
-
-        .price {
-            font-size: 4rem;
-            font-weight: 800;
-            margin: 20px 0;
-            letter-spacing: -2px;
-        }
-
-        .faq {
-            padding: 100px 0;
-            background: var(--bg-light);
-        }
-
-        .faq-item {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            text-align: left;
-            box-shadow: var(--shadow);
-        }
-
-        footer {
-            padding: 60px 0;
-            text-align: center;
-            border-top: 1px solid var(--border);
-            color: var(--text-sub);
-        }
-
-        .footer-links {
-            margin-top: 20px;
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-        }
-
-        @media (max-width: 768px) {
-            .header-blog {
-                display: none;
-            }
-
-            header .container {
-                gap: 12px;
-            }
-
-            .logo {
-                font-size: 1.25rem;
-            }
-
-            .hero h1 {
-                font-size: 2.5rem;
-            }
-
-            .hero p {
-                font-size: 1.125rem;
-            }
-
-            .p-card.featured {
-                transform: scale(1);
-            }
-        }
-    </style>
 </head>
-
 <body>
-    <header>
-        <div class="container flex justify-between">
-            <a href="/" class="logo" style="text-decoration: none; color: inherit;">
-                <img src="/assets/Stocklogic-logo.jpg" alt="StockLogic Logo">
-                StockLogic
-            </a>
-            <div class="flex" style="gap: 12px;">
-                <a href="/blog.html" class="header-blog">Blog</a>
-                <a href="/resources.html" class="header-blog">Resources</a>
-                <a href="https://apps.shopify.com/stocklogic" class="btn"
-                    style="padding: 10px 20px; font-size: 0.9rem;" onclick="trackStockLogicAppStoreClick('nav_install', this);">Install App</a>
-            </div>
-        </div>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="pine">
+        <nav class="wrap" aria-label="Main">
+            <a class="logo" href="/"><img src="/assets/stocklogic-dark.svg" width="175" height="36" alt="StockLogic"></a>
+            <a href="#how">How it works</a>
+            <a href="#pricing">Pricing</a>
+            <a href="/resources.html">Resources</a>
+            <a class="button" href="https://apps.shopify.com/stocklogic" onclick="trackStockLogicAppStoreClick('nav_install', this)">Install app</a>
+        </nav>
     </header>
-
-    <section class="hero text-center">
-        <div class="container">
-            <div class="badge">Multi-Location Bundle Inventory</div>
-            <h1>StockLogic keeps Shopify bundle inventory<br><span style="color: var(--primary);">aligned by location.</span></h1>
-            <p>Calculate sellable bundle quantity from component stock, then deduct components at the enabled
-                Shopify-managed location fulfilling each order.</p>
-            <a href="https://apps.shopify.com/stocklogic" class="btn"
-                onclick="trackStockLogicAppStoreClick('hero_cta', this);">Get Started for Free</a>
-
-            <div class="video-container">
-                <iframe width="100%" height="520" src="https://www.youtube.com/embed/d12TPiIefSE" frameborder="0"
-                    allowfullscreen></iframe>
-            </div>
-        </div>
-    </section>
-
-    <section class="features">
-        <div class="container text-center">
-            <h2>Inventory logic built for real fulfillment</h2>
-            <div class="grid">
-                <div class="card">
-                    <div style="font-size: 2.5rem; margin-bottom: 20px;">🏠</div>
-                    <h3>Works Inside Shopify</h3>
-                    <p>Create and manage bundle recipes from Shopify Admin. No separate inventory dashboard or
-                        storefront theme code is required.</p>
+    <main id="main">
+        <section class="pine">
+            <div class="wrap split hero">
+                <div>
+                    <p class="label">Bundle inventory for Shopify</p>
+                    <h1>How many bundles can <span>each location</span> sell?</h1>
+                    <p class="intro">When an item sells on its own, StockLogic updates how many complete sets you can sell at that Shopify-managed location. You choose which locations to sync.</p>
+                    <div class="actions">
+                        <a class="button" href="https://apps.shopify.com/stocklogic" onclick="trackStockLogicAppStoreClick('hero_cta', this)">Try one bundle for free</a>
+                        <a class="watch" href="#demo"><span aria-hidden="true">▶</span> Watch the 44s demo</a>
+                    </div>
                 </div>
-                <div class="card">
-                    <div style="font-size: 2.5rem; margin-bottom: 20px;">⚖️</div>
-                    <h3>No Order-Line Workarounds</h3>
-                    <p>StockLogic adjusts native inventory without adding dummy products, component lines, or custom
-                        charges to customer orders.</p>
-                </div>
-                <div class="card">
-                    <div style="font-size: 2.5rem; margin-bottom: 20px;">📱</div>
-                    <h3>Native Inventory Levels</h3>
-                    <p>Bundle availability is written to Shopify's own inventory levels, keeping Shopify as the source
-                        of truth for channels that use that inventory.</p>
-                </div>
-                <div class="card">
-                    <div style="font-size: 2.5rem; margin-bottom: 20px;">⚡</div>
-                    <h3>Location-Specific Updates</h3>
-                    <p>A component change recalculates only the affected location. Updates at one warehouse no longer
-                        overwrite bundle availability at another.</p>
-                </div>
-                <div class="card">
-                    <div style="font-size: 2.5rem; margin-bottom: 20px;">🔍</div>
-                    <h3>Automatic Availability</h3>
-                    <p>StockLogic calculates how many bundles can be sold from the available component quantities and
-                        recipe requirements at each location.</p>
-                </div>
-                <div class="card">
-                    <div style="font-size: 2.5rem; margin-bottom: 20px;">🛡️</div>
-                    <h3>Safety Buffers</h3>
-                    <p>Reserve component stock with global or per-bundle buffers before StockLogic publishes the
-                        bundle's available quantity.</p>
-                </div>
-                <div class="card">
-                    <div style="font-size: 2.5rem; margin-bottom: 20px;">📜</div>
-                    <h3>Explainable Activity</h3>
-                    <p>See which component and location triggered a bundle update, the calculated quantity, and any
-                        operation that needs attention.</p>
-                </div>
-                <div class="card">
-                    <div style="font-size: 2.5rem; margin-bottom: 20px;">📦</div>
-                    <h3>Follows Fulfillment Routing</h3>
-                    <p>Component deductions follow Shopify-managed fulfillment assignments and reconcile when orders
-                        move or split. Third-party and fulfillment-service locations are never adjusted.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="under-the-hood">
-        <div class="container text-center">
-            <h2>Safe updates when inventory changes</h2>
-            <p style="color: #b5bcc2; max-width: 700px; margin: 0 auto 40px; font-size: 1.25rem;">StockLogic reads the
-                latest component stock, calculates bundle availability for that location, and updates Shopify with
-                concurrency and loop protection. If the source quantity changed, it reads again instead of overwriting it.</p>
-
-            <div class="diagram-container">
-                <svg viewBox="0 0 800 200" class="diagram-svg" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Connections -->
-                    <path d="M120 100 H220" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-dasharray="8 4" />
-                    <path d="M380 100 H480" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-dasharray="8 4" />
-                    <path d="M640 100 H720" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-dasharray="8 4" />
-
-                    <!-- Nodes -->
-                    <rect x="20" y="70" width="100" height="60" rx="10" fill="#008060" />
-                    <text x="70" y="105" text-anchor="middle" fill="white" font-size="12" font-weight="bold">STOCK
-                        CHANGE</text>
-
-                    <rect x="230" y="50" width="160" height="100" rx="15" fill="#1a1c1d" stroke="#5c6ac4"
-                        stroke-width="2" />
-                    <text x="310" y="90" text-anchor="middle" fill="white" font-size="14" font-weight="bold">STOCKLOGIC
-                        ENGINE</text>
-                    <text x="310" y="115" text-anchor="middle" fill="#9cfba9" font-size="10">LOOP PROTECTION ON</text>
-
-                    <rect x="490" y="70" width="160" height="60" rx="10" fill="#1a1c1d" stroke="rgba(255,255,255,0.3)"
-                        stroke-width="1" />
-                    <text x="570" y="105" text-anchor="middle" fill="white" font-size="12">LOCATION CALCULATION</text>
-
-                    <rect x="730" y="80" width="40" height="40" rx="20" fill="#008060" />
-                    <text x="750" y="105" text-anchor="middle" fill="white" font-size="14">✓</text>
-                </svg>
-
-                <div class="log-mockup">
-                    <div class="log-entry"><span class="log-time">[14:02:45]</span> <span class="log-msg">Webhook
-                            Received: <span class="log-highlight">Component A changed at Location B</span></span></div>
-                    <div class="log-entry"><span class="log-time">[14:02:45]</span> <span class="log-msg">Evaluating
-                            latest inventory... <span class="log-highlight">A: 12, B: 20.</span></span></div>
-                    <div class="log-entry"><span class="log-time">[14:02:46]</span> <span class="log-msg">MBQ Result: 6
-                            units at Location B. <span class="log-highlight">Bundle inventory updated.</span></span></div>
-                </div>
-                <div class="log-entry"
-                    style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; font-family: sans-serif; font-size: 0.8rem; color: #6d7175;">
-                    <span style="color: var(--primary);">✔</span> Runs inside Shopify Admin.
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="clean-data"
-        style="padding: 100px 0; background: var(--white); border-bottom: 1px solid var(--border);">
-        <div class="container">
-            <div class="flex" style="flex-wrap: wrap; gap: 60px; align-items: center;">
-                <div style="flex: 1; min-width: 300px;">
-                    <div style="font-size: 4rem; margin-bottom: 20px;">🧼</div>
-                    <h2 style="margin-bottom: 20px; font-size: 2.5rem; color: var(--bg-dark);">Inventory sync without
-                        order clutter</h2>
-                    <p style="font-size: 1.15rem; color: var(--text-sub); margin-bottom: 25px;">
-                        <strong>Keep bundle recipes out of customer orders.</strong>
-                    </p>
-                    <p style="font-size: 1.1rem; color: var(--text-sub); margin-bottom: 20px;">
-                        StockLogic does not add hidden products, $0 line items, or component lines to customer orders.
-                        Bundle recipes remain inventory logic, while the original Shopify order stays intact.
-                    </p>
-                    <p style="font-size: 1.1rem; color: var(--text-sub);">
-                        Your downstream systems continue to receive the order Shopify created, while component stock is
-                        adjusted through Shopify's inventory API at the assigned location.
-                    </p>
-                    <p style="font-size: 1.1rem; color: var(--text-sub); margin-top: 20px;">
-                        StockLogic handles backend inventory for fixed bundle recipes. It does not add a customer-facing
-                        mix-and-match picker, build-a-box interface, or product-options form.
-                    </p>
-                </div>
-                <div
-                    style="flex: 1; min-width: 300px; background: var(--bg-light); border-radius: 16px; padding: 40px; border: 1px solid var(--border);">
-                    <h3 style="color: var(--primary); margin-bottom: 20px;">What StockLogic does not add</h3>
-                    <ul style="list-style: none;">
-                        <li style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
-                            <span style="color: var(--primary); font-weight: bold;">✓</span> <span>No dummy order lines</span>
-                        </li>
-                        <li style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
-                            <span style="color: var(--primary); font-weight: bold;">✓</span> <span>No theme code</span>
-                        </li>
-                        <li style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
-                            <span style="color: var(--primary); font-weight: bold;">✓</span> <span>No separate stock pool</span>
-                        </li>
-                        <li style="display: flex; align-items: center; gap: 10px;">
-                            <span style="color: var(--primary); font-weight: bold;">✓</span> <span>No all-warehouse deduction</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="use-case-spotlight"
-        style="padding: 100px 0; background: var(--white); border-bottom: 1px solid var(--border);">
-        <div class="container">
-            <div class="flex" style="gap: 60px; flex-wrap: wrap;">
-                <div style="flex: 1; min-width: 300px;">
-                    <div class="badge" style="background: #e3f1df; color: var(--primary);">Multi-Location Example</div>
-                    <h2 style="margin-bottom: 25px;">One bundle, two warehouses</h2>
-                    <p style="font-size: 1.15rem; color: var(--text-sub); margin-bottom: 30px;">
-                        <strong>The Challenge:</strong> A bundle can have different availability at each location. A sale
-                        routed to Warehouse A must not reduce components at Warehouse B.
-                    </p>
-                    <p style="font-size: 1.15rem; color: var(--text-sub); margin-bottom: 30px;">
-                        <strong>The Solution:</strong> StockLogic calculates each location independently, reads Shopify's
-                        fulfillment assignment, and deducts the recipe only at the location handling the order. Moves
-                        and splits are reconciled from Shopify's current routing.
-                    </p>
-                </div>
-                <div
-                    style="flex: 1; min-width: 300px; background: #1a1c1d; border-radius: 16px; padding: 40px; color: white; display: flex; flex-direction: column; justify-content: center;">
-                    <div style="font-family: 'Courier New', monospace; font-size: 0.9rem;">
-                        <div style="margin-bottom: 15px; color: #6d7175;">// Shopify fulfillment routing</div>
-                        <div style="margin-bottom: 8px;">> Bundle Sold: <span style="color: #61afef;">2x Starter Kit</span></div>
-                        <div style="margin-bottom: 8px;">> Assigned Location: Warehouse A</div>
-                        <div style="margin-bottom: 8px;">> Components: <span style="color: #9cfba9;">deducted at Warehouse A ✓</span></div>
-                        <div
-                            style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); color: #9cfba9;">
-                            Warehouse B: unchanged.
-                        </div>
+                <div class="example" aria-label="Coffee gift set example" role="group">
+                    <div class="recipe">
+                        <div><p class="label">Example</p><h2>Coffee gift set</h2><p>2 bags of coffee + 1 box</p></div>
+                        <img src="/assets/gift-set.svg" width="158" height="120" alt="">
+                    </div>
+                    <div class="inventory">
+                        <div class="stock"><div><h3>Shop</h3><p><span id="bags">12</span> bags · 8 boxes</p></div><strong id="sets">6 sets</strong></div>
+                        <div class="stock"><div><h3>Warehouse B</h3><p>10 bags · 3 boxes</p></div><strong>3 sets</strong></div>
+                        <button id="adjust" type="button" hidden>Sell 2 bags at the shop</button>
+                        <p role="status" id="result">Coffee limits the shop to 6 sets. Warehouse B has only 3 boxes.</p>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
-
-    <section class="pricing text-center">
-        <div class="container">
-            <h2>Simple pricing for growing bundle catalogs</h2>
-            <div class="p-grid">
-                <div class="p-card">
-                    <h3>Starter</h3>
-                    <div class="price">$0<span
-                            style="font-size: 1rem; font-weight: 400; color: var(--text-sub);">/mo</span></div>
-                    <ul style="list-style: none; margin: 30px 0; color: var(--text-sub); line-height: 2.5;">
-                        <li>✓ 3 Active Bundle Trackers</li>
-                        <li>✓ Location-Aware Inventory Sync</li>
-                        <li>✓ Activity Log</li>
-                        <li>✓ Safety Buffers</li>
-                    </ul>
-                    <a href="https://apps.shopify.com/stocklogic" class="btn"
-                        style="width: 100%; text-align: center; background: #eee; color: #333;" onclick="trackStockLogicAppStoreClick('pricing_free', this);">Start for Free</a>
-                </div>
-                <div class="p-card featured">
-                    <h3 style="color: var(--primary);">Pro Plan</h3>
-                    <div class="price">$19<span
-                            style="font-size: 1rem; font-weight: 400; color: var(--text-sub);">/mo</span></div>
-                    <ul style="list-style: none; margin: 30px 0; font-weight: 500; line-height: 2.5;">
-                        <li>✓ <strong>Unlimited</strong> Active Bundles</li>
-                        <li>✓ All Starter Features</li>
-                        <li>✓ Loop-Safe Update Guardrails</li>
-                        <li>✓ 7-Day Free Trial</li>
-                    </ul>
-                    <a href="https://apps.shopify.com/stocklogic" class="btn"
-                        style="width: 100%; text-align: center;" onclick="trackStockLogicAppStoreClick('pricing_growth', this);">Start Pro Trial</a>
-                </div>
+        </section>
+        <section class="wrap split section" id="demo">
+            <div>
+                <p class="label">Product demo</p>
+                <h2>Five sets at the shop. Still three at the warehouse.</h2>
+                <p>When the shop’s coffee stock drops from 12 bags to 10, it can pack one fewer set. Watch the change in StockLogic, then see which item triggered it in the Activity Log.</p>
+                <a href="https://youtu.be/GQB9lgsHEBI">Watch on YouTube</a>
             </div>
-        </div>
-    </section>
-
-    <section class="features" style="background: var(--bg-light);">
-        <div class="container text-center">
-            <h2>Why bundle inventory becomes unreliable</h2>
-            <p style="color: var(--text-sub); max-width: 700px; margin: 0 auto 50px; font-size: 1.125rem;">A bundle is
-                only sellable when every required component is available at the location fulfilling the order. StockLogic
-                is designed for fixed bundles, kits, gift sets, and multipacks made from existing component SKUs.</p>
-            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
-                <div class="card">
-                    <div style="font-size: 2.5rem; margin-bottom: 20px;">🔄</div>
-                    <h3>Separate Stock Pools → One Recipe</h3>
-                    <p>Link the bundle to its component SKUs so sellable quantity follows the stock already held in
-                        Shopify instead of a manually maintained bundle count.</p>
+            <a class="poster" href="https://youtu.be/GQB9lgsHEBI" aria-label="Play the 44-second StockLogic demo">
+                <img src="/assets/coffee-demo.png" width="1600" height="900" alt="">
+                <span aria-hidden="true">▶</span>
+            </a>
+        </section>
+        <section class="mint" id="how">
+            <div class="wrap split section">
+                <div>
+                    <p class="label">How it works</p>
+                    <h2>Start with a bundle you already sell</h2>
+                    <ol>
+                        <li><b>Define the recipe.</b> In Shopify Admin, link your bundle variant to the items inside it. Set the quantity of each item.</li>
+                        <li><b>Choose your locations.</b> Select the Shopify-managed locations that stock the items. Open <b>View availability</b> to see which item limits each location.</li>
+                        <li><b>Check the next stock change.</b> Review the location, component and new bundle quantity in the Activity Log.</li>
+                    </ol>
+                    <a href="/shopify-multi-location-bundle-inventory-setup.html">Read the setup guide</a>
                 </div>
-                <div class="card">
-                    <div style="font-size: 2.5rem; margin-bottom: 20px;">🚀</div>
-                    <h3>Warehouse Guessing → Shopify Routing</h3>
-                    <p>Use Shopify's fulfillment assignment to determine where components are deducted, including when
-                        an order is moved or split between Shopify-managed locations.</p>
-                </div>
-                <div class="card">
-                    <div style="font-size: 2.5rem; margin-bottom: 20px;">⏰</div>
-                    <h3>Silent Failures → Visible Activity</h3>
-                    <p>Review location-specific inventory updates and actionable failures instead of discovering an
-                        incorrect bundle quantity after an order is placed.</p>
-                </div>
+                <figure>
+                    <a href="/assets/availability.png"><img src="/assets/availability.png" width="1773" height="852" loading="lazy" alt="Enlarge the StockLogic availability view: 5 sets at the shop, 3 at Warehouse B."></a>
+                    <figcaption>StockLogic in Shopify Admin · Demo data · Select to enlarge</figcaption>
+                </figure>
             </div>
-            <a href="/blog.html"
-                style="display: inline-block; margin-top: 40px; color: var(--primary); text-decoration: none; font-weight: 600;">Explore
-                our blog: bundle inventory guides, how it works & how to prevent overselling →</a>
-        </div>
-    </section>
-
-    <section class="faq">
-        <div class="container text-center">
-            <h2 style="margin-bottom: 40px;">Multi-location bundle FAQ</h2>
-            <div style="max-width: 800px; margin: 0 auto;">
-                <div class="faq-item">
-                    <strong>Does StockLogic create bundles on the storefront?</strong>
-                    <p>No. StockLogic maps an existing bundle variant to its component variants for backend inventory
-                        sync. It does not add a bundle builder, mix-and-match picker, or product-options interface.</p>
-                </div>
-                <div class="faq-item">
-                    <strong>How is bundle availability calculated?</strong>
-                    <p>StockLogic calculates how many complete bundles the available component quantities can support at
-                        each enabled location. The component with the lowest build capacity is the bottleneck.</p>
-                </div>
-                <div class="faq-item">
-                    <strong>Does StockLogic change my orders?</strong>
-                    <p>No. StockLogic uses Shopify inventory mutations and does not add component lines, dummy items,
-                        or custom charges to the customer-facing order.</p>
-                </div>
-                <div class="faq-item">
-                    <strong>What happens when two inventory updates arrive together?</strong>
-                    <p>StockLogic serializes updates for the same bundle and location, verifies the current Shopify
-                        quantity before writing, and recalculates when that quantity has changed.</p>
-                </div>
-                <div class="faq-item">
-                    <strong>Does multi-location inventory follow Shopify routing?</strong>
-                    <p>Yes for Shopify-managed locations. StockLogic uses Shopify fulfillment orders to apply component
-                        deductions at the assigned location and reconciles moves and splits without decrementing every warehouse.</p>
-                </div>
-                <div class="faq-item">
-                    <strong>What happens if the MBQ calculation fails?</strong>
-                    <p>StockLogic fails closed instead of guessing a warehouse or silently using partial location data.
-                        The failed operation is retained for retry and operational alerting.</p>
-                </div>
-                <div class="faq-item">
-                    <strong>Are third-party fulfillment and 3PL locations supported?</strong>
-                    <p>Not for inventory adjustments. StockLogic detects those assignments and stops without changing
-                        stock. Route StockLogic bundles through Shopify-managed locations.</p>
-                </div>
+        </section>
+        <section class="wrap section" id="pricing">
+            <p class="label">Pricing</p>
+            <h2>Start with up to three active bundles for free</h2>
+            <div class="plans">
+                <article>
+                    <h3>Starter</h3><p class="price">$0</p>
+                    <p>Sync up to three active bundles. Track component stock by location and review updates in the Activity Log.</p>
+                    <a class="button" href="https://apps.shopify.com/stocklogic" onclick="trackStockLogicAppStoreClick('pricing_free', this)">Start for free</a>
+                </article>
+                <article>
+                    <h3>Pro</h3><p class="price">$19 <small>USD / month</small></p>
+                    <p>Sync unlimited active bundles. Use a stock buffer to hold back components for individual sales.</p>
+                    <a class="button" href="https://apps.shopify.com/stocklogic" onclick="trackStockLogicAppStoreClick('pricing_growth', this)">View Pro on Shopify</a>
+                </article>
             </div>
-        </div>
-    </section>
-
-    <section class="text-center" style="padding: 100px 0; background: var(--bg-dark); color: white;">
-        <div class="container">
-            <h2 style="color: white;">Make bundle inventory location-aware</h2>
-            <p style="margin-bottom: 30px; font-size: 1.25rem;">Start with up to three active bundles free, directly
-                inside Shopify Admin.</p>
-            <a href="https://apps.shopify.com/stocklogic" class="btn"
-                style="background: white; color: var(--bg-dark);" onclick="trackStockLogicAppStoreClick('final_cta', this);">Install StockLogic Now</a>
-        </div>
-    </section>
-
-    <footer>
-        <div class="container">
-            <p>&copy; 2026 StockLogic. Advanced Inventory Control for Shopify.</p>
-            <div class="footer-links">
-                <a href="/blog.html" style="color: var(--primary); text-decoration: none;">Blog</a>
-                <a href="/resources.html" style="color: var(--primary); text-decoration: none;">Resources</a>
-                <a href="/privacy.html" style="color: var(--primary); text-decoration: none;">Privacy & Data
-                    Security</a>
-                <a href="mailto:info@amertech.online" style="color: var(--primary); text-decoration: none;">Technical
-                    Support</a>
+        </section>
+        <section class="wrap split section faq">
+            <div><p class="label">Common questions</p><h2>Will it fit your store?</h2>
+                <a href="https://youtu.be/d12TPiIefSE">Watch the full setup walkthrough</a></div>
+            <div>
+                <details open><summary>Which locations can StockLogic update?</summary><p>Only Shopify-managed locations you enable. StockLogic detects third-party fulfillment services and 3PL locations but does not adjust stock there.</p></details>
+                <details><summary>Can customers build their own boxes?</summary><p>No. StockLogic syncs inventory for fixed bundles, gift sets and multipacks. It does not add a bundle builder or change your storefront theme.</p></details>
+                <details><summary>What happens when someone orders a bundle?</summary><p>Component deductions follow Shopify’s assigned fulfillment location. If Shopify moves or splits the order between enabled locations, StockLogic reconciles the deductions. It does not add component lines or extra charges to customer orders.</p></details>
+                <details><summary>How many bundles can I sell?</summary><p>For each component, divide available stock after any buffer by the quantity needed per set and round down. The lowest result limits the bundle at that location.</p></details>
+                <details><summary>What if two updates arrive together?</summary><p>StockLogic processes updates for the same bundle and location in sequence. It checks Shopify’s quantity before writing and recalculates if that quantity has changed.</p></details>
+                <details><summary>What if inventory data is incomplete?</summary><p>StockLogic stops rather than guessing a location or using a partial stock count. Check the Activity Log for details.</p></details>
             </div>
-        </div>
-    </footer>
+        </section>
+        <section class="pine"><div class="wrap end"><h2>Try it with your first set</h2>
+            <a class="button" href="https://apps.shopify.com/stocklogic" onclick="trackStockLogicAppStoreClick('final_cta', this)">Install StockLogic for free</a>
+        </div></section>
+    </main>
+    <footer class="pine"><div class="wrap">
+        <span>© 2026 StockLogic</span>
+        <a href="/blog.html">Blog</a><a href="/resources.html">Resources</a>
+        <a href="/privacy.html">Privacy &amp; data security</a><a href="mailto:info@amertech.online">Technical support</a>
+    </div></footer>
+    <script>
+        const adjust = document.getElementById('adjust');
+        const bags = document.getElementById('bags');
+        adjust.hidden = false;
+        adjust.addEventListener('click', () => {
+            const remove = bags.textContent === '12';
+            bags.textContent = remove ? '10' : '12';
+            document.getElementById('sets').textContent = remove ? '5 sets' : '6 sets';
+            adjust.textContent = remove ? 'Restore the 2 bags' : 'Sell 2 bags at the shop';
+            document.getElementById('result').textContent = remove
+                ? '10 bags make 5 sets at the shop. Warehouse B still has 3 sets.'
+                : 'Coffee limits the shop to 6 sets. Warehouse B has only 3 boxes.';
+        });
+
+        document.querySelector('.poster').addEventListener('click', event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            const video = document.createElement('iframe');
+            video.title = 'StockLogic: coffee gift set inventory by location';
+            video.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+            video.src = 'https://www.youtube-nocookie.com/embed/GQB9lgsHEBI?autoplay=1';
+            event.currentTarget.replaceWith(video);
+            video.focus();
+        });
+    </script>
 </body>
-
 </html>
