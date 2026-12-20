@@ -1,6 +1,7 @@
 """Local Chromium check. Use a Python with Playwright and its Chromium installed.
 No live analytics, video playback, server or Shopify requests. Optional preview directory.
 """
+from hashlib import sha256
 from pathlib import Path
 import sys
 from urllib.parse import urlsplit
@@ -43,6 +44,10 @@ def check_clicks(page, name):
 
 
 def check_home(page, width, preview):
+    # A cached pre-Multipacks stylesheet leaves the 1344px illustration at full width.
+    version = sha256((ROOT / 'assets/home.css').read_bytes()).hexdigest()[:12]
+    assert page.locator('link[rel=stylesheet]').get_attribute('href') == f'/assets/home.css?v={version}'
+    assert page.locator('.pack-example').evaluate('img => img.width <= img.parentElement.clientWidth')
     assert page.locator('iframe').count() == 0
     assert page.locator('h1').count() == 1
     assert page.locator('.poster').get_attribute('href') == 'https://youtu.be/GQB9lgsHEBI'
