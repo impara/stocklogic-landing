@@ -10,7 +10,9 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://stocklogic.test'
 GUIDE = 'shopify-multi-location-bundle-inventory-setup.html'
+CALCULATOR = 'shopify-inventory-calculator.html'
 EXPECTED = {
+    CALCULATOR: ['calculator_cta'],
     'index.html': ['nav_install', 'hero_cta', 'multipacks_cta', 'pricing_free', 'pricing_growth', 'final_cta'],
     GUIDE: ['nav_install', 'guide_inline', 'footer_install'],
 }
@@ -100,6 +102,60 @@ def check_home(page, width, preview):
     assert page.url == BASE + '/' + GUIDE
 
 
+def check_calculator(page, width, preview):
+    page.goto(BASE + '/' + CALCULATOR)
+    packs = page.locator('#packs')
+    results = packs.locator('.line strong')
+    remaining = packs.get_by_role('status')
+    assert results.all_inner_texts() == ['12-pack × 83', '24-pack × 41', '100-pack × 10']
+    packs.get_by_role('button', name='Sell one 24-pack').press('Enter')
+    assert remaining.inner_text() == '976 units left'
+    assert results.all_inner_texts() == ['12-pack × 81', '24-pack × 40', '100-pack × 9']
+    assert [s.split()[0] for s in packs.locator('small').all_inner_texts()] == ['4', '16', '76']
+    if preview and width in (390, 1440):
+        page.screenshot(path=preview / f'packs-{width}.png', full_page=True)
+    packs.get_by_role('button', name='Sell one 100-pack').click()
+    assert remaining.inner_text() == '876 units left'
+    page.locator('#undo').click()
+    assert remaining.inner_text() == '1,000 units left'
+    units, first, second, third = packs.locator('input').all()
+    for bad in ['', '1.2', '-1', '1e3', '1000000000']:
+        units.fill(bad)
+        assert results.count() == 0 and 'whole units' in remaining.inner_text()
+    units.fill('12')
+    assert packs.locator('.sale:disabled').count() == 2
+    packs.locator('.sale').first.click()
+    assert remaining.inner_text() == '0 units left' and packs.locator('.sale:disabled').count() == 3
+    for bad in ['1', '2.5', '2001', '24']:
+        first.fill(bad)
+        assert results.count() == 0
+    first.fill('2')
+    second.fill('2000')
+    third.fill('')
+    assert results.all_inner_texts() == ['2-pack × 6', '2000-pack × 0']
+    first.fill('')
+    second.fill('')
+    assert results.count() == 0
+    page.get_by_role('button', name='Gift sets by location').press('Space')
+    sets = page.locator('#sets')
+    lines = sets.locator('.line strong')
+    assert not packs.is_visible() and lines.all_inner_texts() == ['Shop · 6 sets', 'Warehouse · 3 sets']
+    assert 'Item A limits' in sets.inner_text() and 'Item B limits' in sets.inner_text()
+    if preview and width in (390, 1440):
+        page.screenshot(path=preview / f'sets-{width}.png', full_page=True)
+    sets.get_by_label('Shop · A in stock').fill('10')
+    assert lines.all_inner_texts() == ['Shop · 5 sets', 'Warehouse · 3 sets']
+    sets.get_by_label('B per set').fill('0')
+    assert lines.count() == 0 and 'at least one' in sets.inner_text()
+    sets.get_by_label('B per set').fill('2')
+    sets.get_by_label('Shop · A in stock').fill('8')
+    assert 'Both items limit' in sets.inner_text() and lines.all_inner_texts() == ['Shop · 4 sets', 'Warehouse · 1 set']
+    sets.get_by_label('Warehouse · B').fill('0')
+    assert lines.all_inner_texts() == ['Shop · 4 sets', 'Warehouse · 0 sets']
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert page.evaluate('dataLayer.length') == 2  # js/config only; no input or simulated sale events
+
+
 def main():
     preview = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     if preview:
@@ -130,6 +186,7 @@ def main():
             page.set_viewport_size(dict(width=w, height=900))
             page.goto(BASE + '/')
             check_home(page, w, preview)
+            check_calculator(page, w, preview)
         page = browser.new_page(offline=True, java_script_enabled=False)
         page.route('**/*', local_files)
         page.goto(BASE + '/')
@@ -138,9 +195,12 @@ def main():
         assert page.locator('.actions .button').is_visible()
         page.locator('.pack-link').click()
         assert page.url.endswith('#multipacks') and page.locator('#multipacks picture img').is_visible()
+        page.get_by_text('Try your own numbers').click()
+        assert page.url == BASE + '/' + CALCULATOR and 'divide available units' in page.locator('body').inner_text()
+        assert not page.locator('#calculator').is_visible()
         browser.close()
     assert not errors, errors
-    print('PASS:', len(pages), 'pages;', widths, 'px;', sum(map(len, EXPECTED.values())), 'CTA events; keyboard, demo, FAQ, guide, no-JS fallback')
+    print('PASS:', len(pages), 'pages;', widths, 'px;', sum(map(len, EXPECTED.values())), 'CTA events; keyboard, demo, FAQ, guide, packs, sets, no-JS fallback')
 
 
 if __name__ == '__main__':

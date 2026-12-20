@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shopify multipack and bundle inventory calculator | StockLogic</title>
+  <meta name="description" content="Try a sale from shared stock, or find out how many complete gift sets each location can pack. Use your own counts without connecting your Shopify store.">
+  <link rel="canonical" href="https://stocklogic.amertech.online/shopify-inventory-calculator.html">
+  <link rel="icon" type="image/svg+xml" href="/assets/stocklogic-icon.svg">
+  <link rel="stylesheet" href="/assets/home.css?v=a54abf29ff44">
+  <style>
+    .wrap { max-width:1100px }
+    main { padding-block:clamp(1.75rem,5vw,4rem) }
+    h1 { font-size:clamp(2rem,4vw,3rem); margin-bottom:.75rem }
+    h2 { font-size:1.55rem; margin-bottom:1rem }
+    [hidden] { display:none }
+    .switch { display:flex; flex-wrap:wrap; gap:.5rem; margin:1.5rem 0 }
+    .switch button, #undo { color:var(--pine); background:white; border:1px solid var(--rule); padding:.6rem 1rem }
+    .switch button[aria-pressed=true] { background:var(--pine); color:var(--lime) }
+    .switch button:focus-visible, #undo:focus-visible, .sale:focus-visible { outline-color:var(--pine) }
+    .sheet { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--rule); border-radius:1.25rem; overflow:hidden; background:white }
+    .sheet > div { min-width:0; padding:clamp(1rem,3vw,2rem) }
+    .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-top:1rem }
+    label, .hint, .sale, #undo { font-size:.94rem }
+    label { display:block; font-weight:650 }
+    input { display:block; margin-top:.3rem; padding:.65rem; width:100%; min-height:46px; border:1px solid #76968b; border-radius:.6rem; color:inherit; font:600 1.08rem system-ui; font-variant-numeric:tabular-nums }
+    input[aria-invalid=true] { border:2px solid #a03717 }
+    .hint { margin-top:1rem; color:var(--muted) }
+    .answer { font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+    .answer .label { margin-bottom:.5rem }
+    .answer h2 { font-size:clamp(1.8rem,3vw,2.4rem); margin-bottom:.5rem }
+    .line { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; padding:.85rem 0; border-top:1px solid #b2cfc0 }
+    .line strong { display:block; font-size:1.18rem }
+    .line small { color:var(--muted) }
+    .sale { padding:.55rem .85rem }
+    button:disabled { background:#d1dfd7; color:#38554b; cursor:not-allowed }
+    #undo { margin-top:1rem }
+    .error { color:#8d2a10; font-weight:650 }
+    .next { margin-top:1.5rem; max-width:70ch }
+    .next p { margin-bottom:1rem }
+    @media(max-width:740px) { .sheet { grid-template-columns:minmax(0,1fr) } .switch button { flex:auto; font-size:1rem; padding:.5rem } }
+  </style>
+  <!-- Same GA4 tag as the homepage. Google updates the property script in place. -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PCQF8J158C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-PCQF8J158C');
+  </script>
+</head>
+<body>
+  <header class="pine"><div class="wrap end" style="padding-block:1rem">
+    <a class="logo" href="/"><img src="/assets/stocklogic-dark.svg" width="175" height="36" alt="StockLogic"></a>
+    <a href="/#demo">Watch the demo</a>
+  </div></header>
+  <main class="wrap">
+    <p class="label">Free Shopify inventory calculator</p>
+    <h1>How many packs or sets can you sell?</h1>
+    <p>Use your available stock after any reserves. These estimates don’t change your store.</p>
+    <noscript><p>To estimate packs, divide available units by the pack size and round down. For sets, do this for each component at one location and take the lowest result. Enable JavaScript to try your own numbers.</p></noscript>
+    <div id="calculator" hidden>
+      <div class="switch" role="group" aria-label="Calculation type">
+        <button aria-pressed="true" aria-controls="packs">Multipacks</button>
+        <button aria-pressed="false" aria-controls="sets">Gift sets by location</button>
+      </div>
+      <section id="packs" aria-label="Multipacks">
+        <div class="sheet">
+          <div>
+            <h2>One item, shared stock</h2>
+            <p>Try selling a 24-pack from 1,000 loose golf balls, or enter your own numbers.</p>
+            <div class="fields">
+              <label>Loose units<input id="units" inputmode="numeric" value="1000"></label>
+              <label>Pack size A<input inputmode="numeric" value="12"></label>
+              <label>Pack size B<input inputmode="numeric" value="24"></label>
+              <label>Pack size C<input inputmode="numeric" value="100"></label>
+            </div>
+            <p class="hint">Compare one to three distinct sizes (2 to 2,000). Clear any size you don’t use. Editing a number resets simulated sales.</p>
+            <button id="undo" disabled>Reset sales</button>
+          </div>
+          <div class="mint answer">
+            <p class="label">After simulated sales</p>
+            <h2 role="status" aria-atomic="true" id="remaining"></h2>
+            <div id="options"></div>
+            <p class="hint">Each row uses the same stock. Choose one size at a time. Don’t add the totals together.</p>
+          </div>
+        </div>
+        <p class="next">This works for loose units packed to order, not separately stocked packs. StockLogic creates Shopify multipack drafts for eligible items with one tracked variant at a single Shopify-managed shipping location.</p>
+      </section>
+      <section id="sets" aria-label="Gift sets by location" hidden>
+        <div class="sheet">
+          <div>
+            <h2>Two components per set</h2>
+            <p>Start with two bags of coffee and one box. Change the quantities to match your own two components.</p>
+            <div class="fields">
+              <label>A per set<input inputmode="numeric" value="2"></label>
+              <label>B per set<input inputmode="numeric" value="1"></label>
+              <label>Shop · A in stock<input inputmode="numeric" value="12"></label>
+              <label>Shop · B in stock<input inputmode="numeric" value="8"></label>
+              <label>Warehouse · A<input inputmode="numeric" value="10"></label>
+              <label>Warehouse · B<input inputmode="numeric" value="3"></label>
+            </div>
+          </div>
+          <div class="mint answer">
+            <p class="label">Complete sets</p>
+            <div role="status" aria-atomic="true" id="availability"></div>
+            <p class="hint">Each location needs both items. Stock at the warehouse can’t complete a set at the shop.</p>
+          </div>
+        </div>
+        <p class="next">Bundle Sync calculates availability at each enabled Shopify-managed location. It doesn’t adjust stock at third-party fulfillment locations.</p>
+      </section>
+    </div>
+    <div class="next"><a class="button" id="install" href="https://apps.shopify.com/stocklogic">Try StockLogic for free</a></div>
+  </main>
+  <script>
+    const calculator = document.getElementById('calculator');
+    const modes = calculator.querySelectorAll('.switch button');
+    for (const mode of modes) mode.onclick = () => {
+      for (const tab of modes) {
+        tab.setAttribute('aria-pressed', tab === mode);
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = tab !== mode;
+      }
+    };
+    const fmt = n => n.toLocaleString('en-US');
+    function read(input, min, max = 999999999) {
+      const value = Number(input.value);
+      const valid = /^\d+$/.test(input.value) && value >= min && value <= max;
+      input.setAttribute('aria-invalid', !valid);
+      return valid ? value : NaN;
+    }
+    const [units, ...sizes] = document.querySelectorAll('#packs input');
+    const remaining = document.getElementById('remaining');
+    const options = document.getElementById('options');
+    const undo = document.getElementById('undo');
+    let sold = 0;
+    function showPacks() {
+      const stock = read(units, 0);
+      const values = sizes.map(input => {
+        if (input.value) return read(input, 2, 2000);
+        input.removeAttribute('aria-invalid');
+        return null;
+      }).filter(n => n !== null);
+      const duplicate = values.every(Number.isFinite) && new Set(values).size !== values.length;
+      undo.disabled = !sold;
+      remaining.classList.add('error');
+      if (!Number.isFinite(stock) || !values.length || values.some(Number.isNaN) || duplicate) {
+        options.replaceChildren();
+        remaining.textContent = !Number.isFinite(stock) ? 'Enter 0 to 999,999,999 whole units.' :
+          duplicate ? 'Use different pack sizes.' : 'Enter at least one size. Use whole numbers from 2 to 2,000.';
+        return;
+      }
+      const left = stock - sold;
+      remaining.classList.remove('error');
+      remaining.textContent = `${fmt(left)} ${left === 1 ? 'unit' : 'units'} left`;
+      // Keep the focused sale button in place across consecutive sales.
+      if (options.childElementCount !== values.length) {
+        options.innerHTML = '<div class="line"><div><strong></strong><small></small></div><button class="sale">Sell one</button></div>'.repeat(values.length);
+      }
+      values.forEach((size, i) => {
+        const row = options.children[i];
+        const count = Math.floor(left / size);
+        row.querySelector('strong').textContent = `${size}-pack × ${fmt(count)}`;
+        row.querySelector('small').textContent = `${fmt(left % size)} left over if packed`;
+        const button = row.querySelector('button');
+        button.setAttribute('aria-label', `Sell one ${size}-pack`);
+        button.disabled = count === 0;
+        button.onclick = () => { sold += size; showPacks(); };
+      });
+    }
+    function resetSales() { sold = 0; showPacks(); }
+    document.getElementById('packs').oninput = resetSales;
+    undo.onclick = resetSales;
+    const availability = document.getElementById('availability');
+    function showSets() {
+      const values = Array.from(document.querySelectorAll('#sets input'), (input, i) => read(input, i < 2 ? 1 : 0));
+      availability.classList.toggle('error', values.some(Number.isNaN));
+      if (values.some(Number.isNaN)) {
+        availability.textContent = 'Use whole numbers up to 999,999,999. Each set needs at least one of each item. Stock can be zero.';
+        return;
+      }
+      const [a, b, shopA, shopB, warehouseA, warehouseB] = values;
+      function locationResult(name, stockA, stockB) {
+        const byA = Math.floor(stockA / a), byB = Math.floor(stockB / b);
+        const limit = byA === byB ? 'Both items limit' : byA < byB ? 'Item A limits' : 'Item B limits';
+        const count = Math.min(byA, byB);
+        // Only fixed labels and formatted integers enter this markup, never raw input.
+        return `<div class="line"><div><strong>${name} · ${fmt(count)} ${count === 1 ? 'set' : 'sets'}</strong>${limit} availability.<br><small>A: ${fmt(stockA - count * a)} left · B: ${fmt(stockB - count * b)} left after packing</small></div></div>`;
+      }
+      availability.innerHTML = locationResult('Shop', shopA, shopB) + locationResult('Warehouse', warehouseA, warehouseB);
+    }
+    document.getElementById('sets').oninput = showSets;
+    showPacks();
+    showSets();
+    calculator.hidden = false;
+    document.getElementById('install').onclick = event => {
+      gtag('event', 'app_store_click', {app:'stocklogic', location:'calculator_cta', page_path:window.location.pathname, cta_text:event.currentTarget.textContent.trim()});
+    };
+  </script>
+</body>
+</html>
