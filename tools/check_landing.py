@@ -66,7 +66,12 @@ def check_home(page, width, preview):
     assert 'six 2-packs or four 3-packs' in page.locator('#multipacks').inner_text()
     assert 'single Shopify-managed shipping location' in page.locator('#multipacks').inner_text()
     assert 'single active Shopify-managed shipping location' in page.locator('.faq').inner_text()
-    assert 'one slot' in page.locator('#pricing').inner_text()
+    starter, pro = page.locator('#pricing article').all_inner_texts()
+    assert all(t in starter for t in ('Starter', '$0', 'Three shared slots', 'one slot for all',
+                                       'stock buffer', 'Sync Log by location'))
+    assert all(t in pro for t in ('$19', 'USD / month', '7-day free trial', 'Everything in Starter',
+                                  'unlimited slots', 'Component Impact', 'by location'))
+    assert 'Component Impact' not in starter
     for section, stem in [('#multipacks', 'multipacks'), ('#how', 'sync-log')]:
         image = page.locator(section + ' picture img')
         image.scroll_into_view_if_needed()
@@ -189,7 +194,9 @@ def main():
             check_calculator(page, w, preview)
         page = browser.new_page(offline=True, java_script_enabled=False)
         page.route('**/*', local_files)
-        page.goto(BASE + '/')
+        page.goto(BASE + '/blog.html')
+        page.get_by_role('link', name='Component Impact').click()
+        assert page.url == BASE + '/#pricing' and page.locator('#pricing').is_visible()
         assert not page.locator('#adjust').is_visible() and page.locator('.poster').is_visible()
         assert page.locator('.poster').get_attribute('href') == 'https://youtu.be/zA3AAIkdPB8'
         assert page.locator('.actions .button').is_visible()
