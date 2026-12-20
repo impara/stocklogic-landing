@@ -70,7 +70,7 @@ nav .button { padding: .6rem 1.1rem; }
 .poster, iframe { width: 100%; aspect-ratio: 16 / 9; border: none; border-radius: 1rem; overflow: hidden; }
 .poster { display: grid; place-items: center; position: relative; background: var(--pine); }
 .poster img, figure img { display: block; width: 100%; height: auto; }
-.poster span { position: absolute; display: grid; place-items: center; width: 3.75rem; height: 3.75rem; padding-left: .2rem; background: var(--lime); color: var(--pine); border-radius: 50%; box-shadow: 0 4px 16px #001c1866; }
+.poster span { position: absolute; left: 57%; top: 64%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 9%; aspect-ratio: 1; padding-left: .2rem; background: var(--lime); color: var(--pine); border-radius: 50%; box-shadow: 0 4px 16px #001c1866; }
 .poster:hover span { background: white; }
 ol { padding-left: 1.3rem; margin-block: 1.5rem; }
 li { padding-left: .35rem; margin-block: .9rem; }
@@ -121,5 +121,4 @@ footer .wrap { border-top: 1px solid #ffffff30; color: #d1e8de; gap: .9rem 1.4re
     .hero { padding-block: 2rem; gap: 1.25rem; }
     .stock { padding-block: .9rem; }
     .stock h3, .inventory button { font-size: .98rem; }
-    .poster span { width: 2.8rem; height: 2.8rem; }
 }

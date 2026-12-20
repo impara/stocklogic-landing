@@ -7,14 +7,14 @@
     <meta name="description" content="Sync bundle inventory at each Shopify-managed location, or create draft multipacks in Shopify with different pack sizes that share one item’s stock.">
     <link rel="canonical" href="https://stocklogic.amertech.online/">
     <link rel="icon" type="image/svg+xml" href="/assets/stocklogic-icon.svg">
-    <link rel="stylesheet" href="/assets/home.css?v=7b2786bd3b9c">
+    <link rel="stylesheet" href="/assets/home.css?v=a54abf29ff44">
     <meta name="google-site-verification" content="O4-k04comryHYUDVjLLnEe23MjUNS8N5uizZ_y0e1bE">
     <meta property="og:title" content="StockLogic: Shopify Bundle Inventory Sync Across Locations">
     <meta property="og:description" content="Sync Shopify bundle availability with component stock at each enabled Shopify-managed location.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://stocklogic.amertech.online/">
-    <meta property="og:image" content="https://stocklogic.amertech.online/assets/coffee-demo.png">
-    <meta property="og:image:alt" content="StockLogic coffee gift set demo: how many bundles can you sell at each location?">
+    <meta property="og:image" content="https://stocklogic.amertech.online/assets/stocklogic-overview.png">
+    <meta property="og:image:alt" content="StockLogic bundles and multipacks demo with a coffee gift set and golf balls.">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -69,7 +69,7 @@
                     <p class="intro">When an item sells on its own, StockLogic updates how many complete sets you can sell at that Shopify-managed location. You choose which locations to sync.</p>
                     <div class="actions">
                         <a class="button" href="https://apps.shopify.com/stocklogic" onclick="trackStockLogicAppStoreClick('hero_cta', this)">Try one bundle for free</a>
-                        <a class="watch" href="#demo"><span aria-hidden="true">▶</span> Watch the 44s demo</a>
+                        <a class="watch" href="#demo"><span aria-hidden="true">▶</span> Watch the 60-second demo</a>
                     </div>
                     <a class="pack-link" href="#multipacks">Selling one item in different pack sizes?</a>
                 </div>
@@ -89,13 +89,13 @@
         </section>
         <section class="wrap split section" id="demo">
             <div>
-                <p class="label">Bundle Sync demo</p>
-                <h2>Five sets at the shop. Still three at the warehouse.</h2>
-                <p>When the shop’s coffee stock drops from 12 bags to 10, it can pack one fewer set. The video shows which item triggered the change. You’ll find that history under <b>Sync Log</b> in the app.</p>
-                <a href="https://youtu.be/GQB9lgsHEBI">Watch on YouTube</a>
+                <p class="label">Bundle Sync and Shopify Multipacks</p>
+                <h2>How many sets or packs can you sell?</h2>
+                <p>See why selling two bags of coffee leaves the shop with five gift sets while the warehouse still has three. Then see how 2-packs and 3-packs share the same 12 golf balls.</p>
+                <a href="https://youtu.be/zA3AAIkdPB8">Watch on YouTube</a>
             </div>
-            <a class="poster" href="https://youtu.be/GQB9lgsHEBI" aria-label="Play the 44-second StockLogic demo">
-                <img src="/assets/coffee-demo.png" width="1600" height="900" alt="">
+            <a class="poster" href="https://youtu.be/zA3AAIkdPB8" aria-label="Play the 60-second StockLogic demo about bundles and multipacks">
+                <img src="/assets/stocklogic-overview.png" width="1600" height="900" alt="">
                 <span aria-hidden="true">▶</span>
             </a>
         </section>
@@ -202,9 +202,9 @@
             if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             const video = document.createElement('iframe');
-            video.title = 'StockLogic: coffee gift set inventory by location';
+            video.title = 'StockLogic: Bundle inventory by location and Shopify multipacks';
             video.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-            video.src = 'https://www.youtube-nocookie.com/embed/GQB9lgsHEBI?autoplay=1';
+            video.src = 'https://www.youtube-nocookie.com/embed/zA3AAIkdPB8?autoplay=1';
             event.currentTarget.replaceWith(video);
             video.focus();
         });

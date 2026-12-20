@@ -50,7 +50,13 @@ def check_home(page, width, preview):
     assert page.locator('.pack-example').evaluate('img => img.width <= img.parentElement.clientWidth')
     assert page.locator('iframe').count() == 0
     assert page.locator('h1').count() == 1
-    assert page.locator('.poster').get_attribute('href') == 'https://youtu.be/GQB9lgsHEBI'
+    assert page.locator('#demo a').evaluate_all('links => links.map(a => a.href)') == ['https://youtu.be/zA3AAIkdPB8'] * 2
+    assert '60-second' in page.locator('.watch').inner_text()
+    assert '60-second' in page.locator('.poster').get_attribute('aria-label')
+    poster = page.locator('.poster img')
+    assert poster.get_attribute('src') == '/assets/stocklogic-overview.png'
+    assert page.locator('meta[property="og:image"]').get_attribute('content') == 'https://stocklogic.amertech.online' + poster.get_attribute('src')
+    assert poster.evaluate('async img => {await img.decode(); return img.naturalWidth === 1600 && img.naturalHeight === 900}')
     assert page.locator('.faq a').get_attribute('href') == '/' + GUIDE
     assert 'Activity Log' not in page.locator('body').text_content()
     page.locator('.pack-link').press('Enter')
@@ -86,7 +92,7 @@ def check_home(page, width, preview):
     page.locator('.watch').click()
     assert page.url.endswith('#demo')
     page.locator('.poster').press('Enter')
-    assert page.locator('iframe[title]').get_attribute('src') == 'https://www.youtube-nocookie.com/embed/GQB9lgsHEBI?autoplay=1'
+    assert page.locator('iframe[title*="multipacks"]').get_attribute('src') == 'https://www.youtube-nocookie.com/embed/zA3AAIkdPB8?autoplay=1'
     page.locator('details:not([open]) summary').first.click()
     assert page.locator('details[open]').count() == 2
     assert page.get_by_text('Your store must be eligible', exact=False).is_visible()
@@ -128,6 +134,7 @@ def main():
         page.route('**/*', local_files)
         page.goto(BASE + '/')
         assert not page.locator('#adjust').is_visible() and page.locator('.poster').is_visible()
+        assert page.locator('.poster').get_attribute('href') == 'https://youtu.be/zA3AAIkdPB8'
         assert page.locator('.actions .button').is_visible()
         page.locator('.pack-link').click()
         assert page.url.endswith('#multipacks') and page.locator('#multipacks picture img').is_visible()
