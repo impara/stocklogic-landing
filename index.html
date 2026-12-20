@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StockLogic: Shopify Bundle Inventory Sync Across Locations</title>
-    <meta name="description" content="See how many bundles each Shopify-managed location can sell. StockLogic syncs bundle quantities with component stock and follows Shopify's fulfillment assignments.">
+    <meta name="description" content="Sync bundle inventory at each Shopify-managed location, or create draft multipacks in Shopify with different pack sizes that share one item’s stock.">
     <link rel="canonical" href="https://stocklogic.amertech.online/">
     <link rel="icon" type="image/svg+xml" href="/assets/stocklogic-icon.svg">
     <link rel="stylesheet" href="/assets/home.css">
@@ -71,6 +71,7 @@
                         <a class="button" href="https://apps.shopify.com/stocklogic" onclick="trackStockLogicAppStoreClick('hero_cta', this)">Try one bundle for free</a>
                         <a class="watch" href="#demo"><span aria-hidden="true">▶</span> Watch the 44s demo</a>
                     </div>
+                    <a class="pack-link" href="#multipacks">Selling one item in different pack sizes?</a>
                 </div>
                 <div class="example" aria-label="Coffee gift set example" role="group">
                     <div class="recipe">
@@ -88,9 +89,9 @@
         </section>
         <section class="wrap split section" id="demo">
             <div>
-                <p class="label">Product demo</p>
+                <p class="label">Bundle Sync demo</p>
                 <h2>Five sets at the shop. Still three at the warehouse.</h2>
-                <p>When the shop’s coffee stock drops from 12 bags to 10, it can pack one fewer set. Watch the change in StockLogic, then see which item triggered it in the Activity Log.</p>
+                <p>When the shop’s coffee stock drops from 12 bags to 10, it can pack one fewer set. The video shows which item triggered the change. You’ll find that history under <b>Sync Log</b> in the app.</p>
                 <a href="https://youtu.be/GQB9lgsHEBI">Watch on YouTube</a>
             </div>
             <a class="poster" href="https://youtu.be/GQB9lgsHEBI" aria-label="Play the 44-second StockLogic demo">
@@ -98,31 +99,60 @@
                 <span aria-hidden="true">▶</span>
             </a>
         </section>
+        <section class="pine" id="multipacks" aria-labelledby="pack-title">
+            <div class="wrap split section packs">
+                <div>
+                    <p class="label">Shopify Multipacks</p>
+                    <h2 id="pack-title">Two pack sizes, one stock count</h2>
+                    <p>With 12 golf balls, you can fill <b>six 2-packs or four 3-packs</b>. Sell one 3-pack and you have nine balls left for either size.</p>
+                    <p>Start with one tracked variant at a single Shopify-managed shipping location. Preview the pack sizes, then create a Shopify draft. Shopify manages the stock. You decide when to publish.</p>
+                </div>
+                <img class="pack-example" src="/assets/golf-packs.webp" width="1344" height="1088" loading="lazy" alt="Twelve golf balls grouped in pairs or in threes.">
+                <div>
+                    <figure>
+                        <a href="/assets/multipacks-desktop.webp">
+                            <picture>
+                                <source media="(max-width: 560px)" srcset="/assets/multipacks-mobile.webp" width="1050" height="762">
+                                <img src="/assets/multipacks-desktop.webp" width="1818" height="702" loading="lazy" alt="Enlarge the StockLogic draft preview for two pack sizes sharing 12 golf balls.">
+                            </picture>
+                        </a>
+                        <figcaption>Draft preview · Demo data · Select to enlarge</figcaption>
+                    </figure>
+                    <a href="https://apps.shopify.com/stocklogic" onclick="trackStockLogicAppStoreClick('multipacks_cta', this)">View StockLogic on Shopify</a>
+                </div>
+            </div>
+        </section>
         <section class="mint" id="how">
             <div class="wrap split section">
                 <div>
-                    <p class="label">How it works</p>
+                    <p class="label">How Bundle Sync works</p>
                     <h2>Start with a bundle you already sell</h2>
                     <ol>
                         <li><b>Define the recipe.</b> In Shopify Admin, link your bundle variant to the items inside it. Set the quantity of each item.</li>
                         <li><b>Choose your locations.</b> Select the Shopify-managed locations that stock the items. Open <b>View availability</b> to see which item limits each location.</li>
-                        <li><b>Check the next stock change.</b> Review the location, component and new bundle quantity in the Activity Log.</li>
+                        <li><b>Check the next stock change.</b> Review the location, component and new bundle quantity in the Sync Log.</li>
                     </ol>
                     <a href="/shopify-multi-location-bundle-inventory-setup.html">Read the setup guide</a>
                 </div>
                 <figure>
                     <a href="/assets/availability.png"><img src="/assets/availability.png" width="1773" height="852" loading="lazy" alt="Enlarge the StockLogic availability view: 5 sets at the shop, 3 at Warehouse B."></a>
-                    <figcaption>StockLogic in Shopify Admin · Demo data · Select to enlarge</figcaption>
+                    <a href="/assets/sync-log-desktop.webp">
+                        <picture>
+                            <source media="(max-width: 560px)" srcset="/assets/sync-log-mobile.webp" width="834" height="792">
+                            <img src="/assets/sync-log-desktop.webp" width="1629" height="564" loading="lazy" alt="Enlarge the Sync Log entry showing five gift sets at the shop after the coffee stock changed.">
+                        </picture>
+                    </a>
+                    <figcaption>Availability and Sync Log · Demo data · Select either image to enlarge</figcaption>
                 </figure>
             </div>
         </section>
         <section class="wrap section" id="pricing">
             <p class="label">Pricing</p>
-            <h2>Start with up to three active bundles for free</h2>
+            <h2>Start with three free slots</h2>
             <div class="plans">
                 <article>
                     <h3>Starter</h3><p class="price">$0</p>
-                    <p>Sync up to three active bundles. Track component stock by location and review updates in the Activity Log.</p>
+                    <p>Use your three slots for active bundle syncs, multipack reservations or a mix of both. A multipack takes one slot, regardless of how many sizes you offer.</p>
                     <a class="button" href="https://apps.shopify.com/stocklogic" onclick="trackStockLogicAppStoreClick('pricing_free', this)">Start for free</a>
                 </article>
                 <article>
@@ -134,14 +164,15 @@
         </section>
         <section class="wrap split section faq">
             <div><p class="label">Common questions</p><h2>Will it fit your store?</h2>
-                <a href="https://youtu.be/d12TPiIefSE">Watch the full setup walkthrough</a></div>
+                <a href="/shopify-multi-location-bundle-inventory-setup.html">Read the Bundle Sync setup guide</a></div>
             <div>
-                <details open><summary>Which locations can StockLogic update?</summary><p>Only Shopify-managed locations you enable. StockLogic detects third-party fulfillment services and 3PL locations but does not adjust stock there.</p></details>
-                <details><summary>Can customers build their own boxes?</summary><p>No. StockLogic syncs inventory for fixed bundles, gift sets and multipacks. It does not add a bundle builder or change your storefront theme.</p></details>
-                <details><summary>What happens when someone orders a bundle?</summary><p>Component deductions follow Shopify’s assigned fulfillment location. If Shopify moves or splits the order between enabled locations, StockLogic reconciles the deductions. It does not add component lines or extra charges to customer orders.</p></details>
+                <details open><summary>Which locations can I use?</summary><p>Bundle Sync works at the Shopify-managed locations you enable. Shopify Multipacks currently requires a single active Shopify-managed shipping location for the item. StockLogic does not adjust stock at third-party fulfillment locations.</p></details>
+                <details><summary>Which products can I use for multipacks?</summary><p>Your store must be eligible for Shopify bundles. Choose a product with one tracked variant and turn off selling when out of stock. The item must not belong to an existing bundle or a saved Bundle Sync recipe.</p></details>
+                <details><summary>Can customers build their own boxes?</summary><p>No. You choose the contents of each set or the sizes of each multipack. StockLogic doesn’t add a storefront builder or change your theme.</p></details>
+                <details><summary>How does Bundle Sync handle an order?</summary><p>Component deductions follow Shopify’s assigned fulfillment location. If Shopify moves or splits the order between enabled locations, StockLogic reconciles the deductions. It does not add component lines or extra charges to customer orders.</p></details>
                 <details><summary>How many bundles can I sell?</summary><p>For each component, divide available stock after any buffer by the quantity needed per set and round down. The lowest result limits the bundle at that location.</p></details>
                 <details><summary>What if two updates arrive together?</summary><p>StockLogic processes updates for the same bundle and location in sequence. It checks Shopify’s quantity before writing and recalculates if that quantity has changed.</p></details>
-                <details><summary>What if inventory data is incomplete?</summary><p>StockLogic stops rather than guessing a location or using a partial stock count. Check the Activity Log for details.</p></details>
+                <details><summary>What if inventory data is incomplete?</summary><p>Bundle Sync stops rather than guessing a location or using a partial stock count. Check the Sync Log for details.</p></details>
             </div>
         </section>
         <section class="pine"><div class="wrap end"><h2>Try it with your first set</h2>

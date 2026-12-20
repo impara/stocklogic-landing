@@ -49,6 +49,7 @@ nav .button { padding: .6rem 1.1rem; }
 .actions { gap: 1rem 1.4rem; font-size: 1rem; }
 .watch { padding-block: .6rem; }
 .watch span { margin-right: .4rem; }
+.pack-link { display: inline-block; padding-block: .8rem; color: var(--lime); font-size: .95rem; }
 .example { background: var(--paper); color: var(--pine); overflow: hidden; border-radius: 1.5rem; box-shadow: 0 18px 55px #001c1838; }
 .recipe, .stock, .end { justify-content: space-between; }
 .recipe, .inventory, article { padding: clamp(1.2rem, 2.4vw, 2rem); }
@@ -75,7 +76,13 @@ ol { padding-left: 1.3rem; margin-block: 1.5rem; }
 li { padding-left: .35rem; margin-block: .9rem; }
 li::marker { font-weight: 700; }
 figure a { display: block; background: white; padding: .6rem; border-radius: 1rem; }
+figure a + a { margin-top: 1rem; }
 figcaption { margin-top: .7rem; }
+.packs { row-gap: 1.5rem; }
+.packs .label, .packs figure + a { color: var(--lime); }
+.packs h2 + p, .packs figcaption { color: #d1e8de; }
+.packs figure { margin-bottom: 1rem; }
+.pack-example { width: 100%; height: auto; grid-area: 1 / 2 / 3 / 3; }
 .plans { gap: 1.5rem; margin-top: 2rem; align-items: stretch; }
 article { border: 1px solid var(--rule); border-radius: 1.25rem; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; background: white; }
 article:first-child { background: var(--mint); }
@@ -91,6 +98,7 @@ details p { padding-bottom: 1rem; }
 footer .wrap { border-top: 1px solid #ffffff30; color: #d1e8de; gap: .9rem 1.4rem; }
 @media (max-width: 850px) {
     .split { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .pack-example { grid-area: auto; }
     .wrap { max-width: 685px; }
     .hero { padding-top: 2.5rem; }
     h1 { font-size: clamp(1.82rem, 9.3vw, 3.35rem); }

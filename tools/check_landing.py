@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://stocklogic.test'
 GUIDE = 'shopify-multi-location-bundle-inventory-setup.html'
 EXPECTED = {
-    'index.html': ['nav_install', 'hero_cta', 'pricing_free', 'pricing_growth', 'final_cta'],
+    'index.html': ['nav_install', 'hero_cta', 'multipacks_cta', 'pricing_free', 'pricing_growth', 'final_cta'],
     GUIDE: ['nav_install', 'guide_inline', 'footer_install'],
 }
 
@@ -46,7 +46,23 @@ def check_home(page, width, preview):
     assert page.locator('iframe').count() == 0
     assert page.locator('h1').count() == 1
     assert page.locator('.poster').get_attribute('href') == 'https://youtu.be/GQB9lgsHEBI'
-    assert page.locator('.faq a').get_attribute('href') == 'https://youtu.be/d12TPiIefSE'
+    assert page.locator('.faq a').get_attribute('href') == '/' + GUIDE
+    assert 'Activity Log' not in page.locator('body').text_content()
+    page.locator('.pack-link').press('Enter')
+    assert page.url.endswith('#multipacks')
+    assert 'six 2-packs or four 3-packs' in page.locator('#multipacks').inner_text()
+    assert 'single Shopify-managed shipping location' in page.locator('#multipacks').inner_text()
+    assert 'single active Shopify-managed shipping location' in page.locator('.faq').inner_text()
+    assert 'one slot' in page.locator('#pricing').inner_text()
+    for section, stem in [('#multipacks', 'multipacks'), ('#how', 'sync-log')]:
+        image = page.locator(section + ' picture img')
+        image.scroll_into_view_if_needed()
+        image.evaluate('i => i.decode()')
+        size = 'mobile' if width <= 560 else 'desktop'
+        assert image.evaluate('i => i.currentSrc') == f'{BASE}/assets/{stem}-{size}.webp'
+        assert image.evaluate('i => i.alt && i.naturalWidth && Math.abs(i.clientHeight - i.clientWidth * i.naturalHeight / i.naturalWidth) < 1')
+        assert image.evaluate('i => i.closest("a").href') == f'{BASE}/assets/{stem}-desktop.webp'
+    assert page.locator('.pack-example').evaluate('async i => {await i.decode(); return i.naturalWidth === 1344}')
     adjust = page.locator('#adjust')
     assert adjust.is_visible()
     for key, bags, sets in [('Enter', '10', '5 sets'), ('Space', '12', '6 sets')]:
@@ -56,6 +72,8 @@ def check_home(page, width, preview):
         assert sets in page.get_by_role('status').inner_text()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     if preview and width in (390, 1440):
+        page.locator('#multipacks').screenshot(path=preview / f'multipacks-{width}.png')
+        page.locator('#how').screenshot(path=preview / f'bundle-sync-{width}.png')
         page.evaluate('window.scrollTo(0,0)')
         page.screenshot(path=preview / f'home-{width}.png', full_page=True)
         print(width, page.locator('h1,.actions,.example,#demo').evaluate_all(
@@ -66,6 +84,7 @@ def check_home(page, width, preview):
     assert page.locator('iframe[title]').get_attribute('src') == 'https://www.youtube-nocookie.com/embed/GQB9lgsHEBI?autoplay=1'
     page.locator('details:not([open]) summary').first.click()
     assert page.locator('details[open]').count() == 2
+    assert page.get_by_text('Your store must be eligible', exact=False).is_visible()
     page.get_by_text('Read the setup guide', exact=True).click()
     assert page.url == BASE + '/' + GUIDE
 
@@ -78,7 +97,7 @@ def main():
     widths = (320, 390, 768, 851, 1440)
     errors: list[str] = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel='chromium', headless=True)
+        browser = pw.chromium.launch(channel='chromium', headless=True, chromium_sandbox=True)
         page = browser.new_page(offline=True)
         page.set_default_timeout(4000)
         page.route('**/*', local_files)
@@ -105,6 +124,8 @@ def main():
         page.goto(BASE + '/')
         assert not page.locator('#adjust').is_visible() and page.locator('.poster').is_visible()
         assert page.locator('.actions .button').is_visible()
+        page.locator('.pack-link').click()
+        assert page.url.endswith('#multipacks') and page.locator('#multipacks picture img').is_visible()
         browser.close()
     assert not errors, errors
     print('PASS:', len(pages), 'pages;', widths, 'px;', sum(map(len, EXPECTED.values())), 'CTA events; keyboard, demo, FAQ, guide, no-JS fallback')
