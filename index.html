@@ -83,6 +83,7 @@
                         <div class="stock"><div><h3>Warehouse B</h3><p>10 bags · 3 boxes</p></div><strong>3 sets</strong></div>
                         <button id="adjust" type="button" hidden>Sell 2 bags at the shop</button>
                         <p role="status" id="result">Coffee limits the shop to 6 sets. Warehouse B has only 3 boxes.</p>
+                        <a id="try-sets" href="/shopify-inventory-calculator.html#gift-sets">Try this with your own stock</a>
                     </div>
                 </div>
             </div>
@@ -195,6 +196,7 @@
         adjust.addEventListener('click', () => {
             const remove = bags.textContent === '12';
             bags.textContent = remove ? '10' : '12';
+            document.getElementById('try-sets').hash = remove ? 'gift-sets-after-sale' : 'gift-sets';
             document.getElementById('sets').textContent = remove ? '5 sets' : '6 sets';
             adjust.textContent = remove ? 'Restore the 2 bags' : 'Sell 2 bags at the shop';
             document.getElementById('result').textContent = remove

@@ -91,11 +91,11 @@
         <div class="sheet">
           <div>
             <h2>Two components per set</h2>
-            <p>Start with two bags of coffee and one box. Change the quantities to match your own two components.</p>
+            <p>Each gift set needs two bags of coffee (A) and one box (B). Replace the numbers with your own recipe and stock at each location.</p>
             <div class="fields">
               <label>A per set<input inputmode="numeric" value="2"></label>
               <label>B per set<input inputmode="numeric" value="1"></label>
-              <label>Shop · A in stock<input inputmode="numeric" value="12"></label>
+              <label>Shop · A in stock<input id="shop-a" inputmode="numeric" value="12"></label>
               <label>Shop · B in stock<input inputmode="numeric" value="8"></label>
               <label>Warehouse · A<input inputmode="numeric" value="10"></label>
               <label>Warehouse · B<input inputmode="numeric" value="3"></label>
@@ -108,6 +108,7 @@
           </div>
         </div>
         <p class="next">Bundle Sync calculates availability at each enabled Shopify-managed location. It doesn’t adjust stock at third-party fulfillment locations.</p>
+        <p class="next"><a href="/shopify-multi-location-bundle-inventory-setup.html#how-to-set-up-bundle-inventory-across-shopify-locations">Set up a bundle across Shopify locations</a></p>
       </section>
     </div>
     <div class="next"><a class="button" id="install" href="https://apps.shopify.com/stocklogic">Try StockLogic for free</a></div>
@@ -115,12 +116,13 @@
   <script>
     const calculator = document.getElementById('calculator');
     const modes = calculator.querySelectorAll('.switch button');
-    for (const mode of modes) mode.onclick = () => {
+    function selectMode(mode) {
       for (const tab of modes) {
         tab.setAttribute('aria-pressed', tab === mode);
         document.getElementById(tab.getAttribute('aria-controls')).hidden = tab !== mode;
       }
-    };
+    }
+    for (const mode of modes) mode.onclick = () => selectMode(mode);
     const fmt = n => n.toLocaleString('en-US');
     function read(input, min, max = 999999999) {
       const value = Number(input.value);
@@ -189,6 +191,10 @@
       availability.innerHTML = locationResult('Shop', shopA, shopB) + locationResult('Warehouse', warehouseA, warehouseB);
     }
     document.getElementById('sets').oninput = showSets;
+    if (location.hash === '#gift-sets' || location.hash === '#gift-sets-after-sale') {
+      selectMode(calculator.querySelector('[aria-controls="sets"]'));
+      if (location.hash === '#gift-sets-after-sale') document.getElementById('shop-a').value = '10';
+    }
     showPacks();
     showSets();
     calculator.hidden = false;

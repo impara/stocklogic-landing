@@ -86,6 +86,7 @@ def check_home(page, width, preview):
     for key, bags, sets in [('Enter', '10', '5 sets'), ('Space', '12', '6 sets')]:
         adjust.press(key)
         assert page.locator('#bags').inner_text() == bags
+        assert page.locator('#try-sets').evaluate('a=>a.hash') == ('#gift-sets' if bags == '12' else '#gift-sets-after-sale')
         assert page.locator('.stock strong').all_inner_texts() == [sets, '3 sets']
         assert sets in page.get_by_role('status').inner_text()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -108,7 +109,23 @@ def check_home(page, width, preview):
 
 
 def check_calculator(page, width, preview):
-    page.goto(BASE + '/' + CALCULATOR)
+    url = BASE + '/' + CALCULATOR
+    for sold, expected in [(False, '6'), (True, '5')]:
+        page.goto(BASE + '/')
+        if sold:
+            page.locator('#adjust').click()
+        page.locator('.example a').press('Enter')
+        assert page.url == url + ('#gift-sets-after-sale' if sold else '#gift-sets')
+        assert page.locator('[aria-pressed=true]').inner_text() == 'Gift sets by location'
+        assert not page.locator('#packs').is_visible()
+        assert page.locator('#sets .line strong').all_inner_texts() == [f'Shop · {expected} sets', 'Warehouse · 3 sets']
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.locator('#sets a').click()
+        assert page.url == BASE + '/' + GUIDE + '#how-to-set-up-bundle-inventory-across-shopify-locations'
+        assert page.locator(':target').is_visible()
+    page.goto(BASE + '/')
+    page.locator('#multipacks a[href*="calculator"]').click()
+    assert page.url == url and page.locator('#packs').is_visible()
     packs = page.locator('#packs')
     results = packs.locator('.line strong')
     remaining = packs.get_by_role('status')
