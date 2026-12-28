@@ -1,5 +1,5 @@
 """Local Chromium check. Use a Python with Playwright and its Chromium installed.
-No live analytics, video playback, server or Shopify requests. Optional preview directory.
+Local video playback only. No live analytics, server or Shopify requests. Optional preview directory.
 """
 from hashlib import sha256
 from pathlib import Path
@@ -52,13 +52,17 @@ def check_home(page, width, preview):
     assert page.locator('.pack-example').evaluate('img => img.width <= img.parentElement.clientWidth')
     assert page.locator('iframe').count() == 0
     assert page.locator('h1').count() == 1
-    assert page.locator('#demo a').evaluate_all('links => links.map(a => a.href)') == ['https://youtu.be/zA3AAIkdPB8'] * 2
-    assert '60-second' in page.locator('.watch').inner_text()
-    assert '60-second' in page.locator('.poster').get_attribute('aria-label')
-    poster = page.locator('.poster img')
-    assert poster.get_attribute('src') == '/assets/stocklogic-overview.png'
-    assert page.locator('meta[property="og:image"]').get_attribute('content') == 'https://stocklogic.amertech.online' + poster.get_attribute('src')
-    assert poster.evaluate('async img => {await img.decode(); return img.naturalWidth === 1600 && img.naturalHeight === 900}')
+    assert page.locator('#demo div a').get_attribute('href') == '/' + CALCULATOR + '#gift-sets-after-sale'
+    assert '49-second' in page.locator('.watch').inner_text()
+    video = page.locator('#demo video[controls][playsinline][preload=none]')
+    assert video.get_attribute('poster') == '/assets/stocklogic-gift-sets.png'
+    assert page.locator('meta[property="og:image"]').get_attribute('content') == 'https://stocklogic.amertech.online' + video.get_attribute('poster')
+    assert video.evaluate('async v => {const img=new Image(); img.src=v.poster; await img.decode(); return img.naturalWidth===1600 && img.naturalHeight===900 && !v.autoplay}')
+    page.locator('#pricing a[href="#impact"]').press('Enter')
+    assert page.url.endswith('#impact')
+    impact = page.locator('#impact a[href="/assets/component-impact.png"] img')
+    impact.scroll_into_view_if_needed()
+    assert impact.evaluate('async i => {await i.decode();return i.src===i.closest("a").href && i.naturalWidth===1600 && i.naturalHeight===900 && !!i.alt}')
     assert page.locator('.faq a').get_attribute('href') == '/' + GUIDE
     assert 'Activity Log' not in page.locator('body').text_content()
     page.locator('.pack-link').press('Enter')
@@ -99,8 +103,13 @@ def check_home(page, width, preview):
             'els=>els.map(e=>[e.offsetLeft,e.offsetTop,e.offsetWidth,e.offsetHeight])'))
     page.locator('.watch').click()
     assert page.url.endswith('#demo')
-    page.locator('.poster').press('Enter')
-    assert page.locator('iframe[title*="multipacks"]').get_attribute('src') == 'https://www.youtube-nocookie.com/embed/zA3AAIkdPB8?autoplay=1'
+    assert video.evaluate('''async v => {
+        v.muted = true;
+        await v.play();
+        return v.currentSrc.endsWith('/assets/stocklogic-v2.mp4') && Math.abs(v.duration-48.6)<0.01 && v.videoWidth===1920 && v.videoHeight===1080;
+    }''')
+    page.wait_for_function('''() => {const v=document.querySelector('video');return v.currentTime>0.15 && v.textTracks[0].cues?.length===11}''')
+    assert video.evaluate('v=>{v.pause();const t=v.textTracks[0];return t.language==="en" && t.kind==="captions" && t.cues[4].text.includes("pack sizes") }')
     page.locator('details:not([open]) summary').first.click()
     assert page.locator('details[open]').count() == 2
     assert page.get_by_text('Your store must be eligible', exact=False).is_visible()
@@ -214,8 +223,8 @@ def main():
         page.goto(BASE + '/blog.html')
         page.get_by_role('link', name='Component Impact').click()
         assert page.url == BASE + '/#pricing' and page.locator('#pricing').is_visible()
-        assert not page.locator('#adjust').is_visible() and page.locator('.poster').is_visible()
-        assert page.locator('.poster').get_attribute('href') == 'https://youtu.be/zA3AAIkdPB8'
+        assert not page.locator('#adjust').is_visible() and page.locator('video[controls]').is_visible()
+        assert page.locator('video source').get_attribute('src') == '/assets/stocklogic-v2.mp4'
         assert page.locator('.actions .button').is_visible()
         page.locator('.pack-link').click()
         assert page.url.endswith('#multipacks') and page.locator('#multipacks picture img').is_visible()

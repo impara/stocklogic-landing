@@ -67,11 +67,9 @@ nav .button { padding: .6rem 1.1rem; }
 .inventory button { width: 100%; font-size: 1rem; padding: .8rem; }
 #result { margin-top: .9rem; min-height: 3.1em; }
 .section h2 + p { margin-block: 1.2rem; }
-.poster, iframe { width: 100%; aspect-ratio: 16 / 9; border: none; border-radius: 1rem; overflow: hidden; }
-.poster { display: grid; place-items: center; position: relative; background: var(--pine); }
-.poster img, figure img { display: block; width: 100%; height: auto; }
-.poster span { position: absolute; left: 57%; top: 64%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 9%; aspect-ratio: 1; padding-left: .2rem; background: var(--lime); color: var(--pine); border-radius: 50%; box-shadow: 0 4px 16px #001c1866; }
-.poster:hover span { background: white; }
+video, figure img { display: block; width: 100%; height: auto; }
+video { aspect-ratio: 16 / 9; border-radius: 1rem; background: var(--pine); }
+#impact { border-bottom: 1px solid var(--rule); }
 ol { padding-left: 1.3rem; margin-block: 1.5rem; }
 li { padding-left: .35rem; margin-block: .9rem; }
 li::marker { font-weight: 700; }

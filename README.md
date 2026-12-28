@@ -29,7 +29,7 @@ docker compose up -d
 
 ## Local UI checks
 
-With Python Playwright and its Chromium browser available, run `python3 tools/check_landing.py` from this folder. Pass a directory outside the site as an optional argument to save desktop and mobile previews. The check serves local files through browser request interception, with external traffic blocked. It verifies the demo interaction, video target, responsive navigation and App Store events in the homepage and guide data layers, not remote video playback or GA4 receipt.
+With Python Playwright and its Chromium browser available, run `python3 tools/check_landing.py` from this folder. Pass a directory outside the site as an optional argument to save desktop and mobile previews. The check serves local files through browser request interception, with external traffic blocked. It verifies local demo playback and English captions, Component Impact, the calculator, responsive navigation and App Store events in the data layer, not YouTube playback or GA4 receipt.
 
 ## SEO discovery files
 

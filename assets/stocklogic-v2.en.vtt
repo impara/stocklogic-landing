@@ -1,0 +1,42 @@
+WEBVTT
+
+00:00.150 --> 00:02.370
+Now the shop sells two bags separately.
+
+00:02.750 --> 00:06.000
+Five sets at the shop.
+Still three at the warehouse.
+
+00:06.350 --> 00:11.051
+In StockLogic, each gift set needs
+two bags of coffee and one box.
+
+00:11.360 --> 00:13.579
+That leaves ten bags for gift sets.
+
+00:13.750 --> 00:17.188
+What if you sell the same item
+in different pack sizes?
+
+00:18.750 --> 00:22.750
+Twelve golf balls make six packs of two,
+or four packs of three.
+
+00:24.250 --> 00:26.882
+Both sizes use the same twelve balls.
+
+00:27.750 --> 00:31.427
+Preview each size before creating
+a draft in Shopify.
+
+00:31.750 --> 00:36.312
+Back at the shop, Component Impact
+shows which item limits the gift sets.
+
+00:37.750 --> 00:40.375
+The Sync Log shows
+what changed and where.
+
+00:41.750 --> 00:46.562
+StockLogic shows how many sets or packs
+you can make with the stock you have.
