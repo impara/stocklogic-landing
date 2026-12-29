@@ -68,12 +68,12 @@
         <div class="sheet">
           <div>
             <h2>One item, shared stock</h2>
-            <p>Try selling a 24-pack from 1,000 loose golf balls, or enter your own numbers.</p>
+            <p id="pack-example">Try selling a 24-pack from 1,000 loose golf balls, or enter your own numbers.</p>
             <div class="fields">
               <label>Loose units<input id="units" inputmode="numeric" value="1000"></label>
               <label>Pack size A<input inputmode="numeric" value="12"></label>
               <label>Pack size B<input inputmode="numeric" value="24"></label>
-              <label>Pack size C<input inputmode="numeric" value="100"></label>
+              <label>Pack size C (optional)<input inputmode="numeric" value="100"></label>
             </div>
             <p class="hint">Compare one to three distinct sizes (2 to 2,000). Clear any size you don’t use. Editing a number resets simulated sales.</p>
             <button id="undo" disabled>Reset sales</button>
@@ -112,6 +112,7 @@
       </section>
     </div>
     <div class="next"><a class="button" id="install" href="https://apps.shopify.com/stocklogic">Try StockLogic for free</a></div>
+    <p class="next">Not sure which stock to count? <a href="mailto:info@amertech.online?subject=StockLogic%20calculator%3A%20one%20stock%20question">Ask me about one product</a>. Tell me what you sell separately and what goes in each pack or set. Sample numbers are fine. I don’t need access to your store.</p>
   </main>
   <script>
     const calculator = document.getElementById('calculator');
@@ -194,6 +195,13 @@
     if (location.hash === '#gift-sets' || location.hash === '#gift-sets-after-sale') {
       selectMode(calculator.querySelector('[aria-controls="sets"]'));
       if (location.hash === '#gift-sets-after-sale') document.getElementById('shop-a').value = '10';
+    } else if (location.hash === '#golf-balls' || new URLSearchParams(location.search).get('utm_campaign') === 'shopify_multipacks') {
+      // Match the homepage and the existing YouTube tutorial without changing its link.
+      units.value = '12';
+      sizes[0].value = '2';
+      sizes[1].value = '3';
+      sizes[2].value = '';
+      document.getElementById('pack-example').textContent = 'Start with 12 golf balls. Sell one 3-pack to see how many pairs you can still pack, or enter your own numbers.';
     }
     showPacks();
     showSets();

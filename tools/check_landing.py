@@ -134,10 +134,35 @@ def check_calculator(page, width, preview):
         assert page.locator(':target').is_visible()
     page.goto(BASE + '/')
     page.locator('#multipacks a[href*="calculator"]').click()
-    assert page.url == url and page.locator('#packs').is_visible()
+    assert page.url == url + '#golf-balls' and page.locator('#packs').is_visible()
     packs = page.locator('#packs')
     results = packs.locator('.line strong')
     remaining = packs.get_by_role('status')
+    tutorial = url + '?utm_source=youtube&utm_medium=video&utm_campaign=shopify_multipacks'
+    for entry in [page.url, tutorial]:
+        if entry == tutorial:
+            page.goto(entry)
+        assert page.url == entry and '12 golf balls' in page.locator('#pack-example').inner_text()
+        assert packs.locator('input').evaluate_all('es=>es.map(e=>e.value)') == ['12','2','3','']
+        assert results.all_inner_texts() == ['2-pack × 6', '3-pack × 4']
+        packs.get_by_role('button', name='Sell one 3-pack').press('Enter')
+        assert remaining.inner_text() == '9 units left'
+        assert results.all_inner_texts() == ['2-pack × 4', '3-pack × 3']
+        assert '1 left over' in packs.locator('small').first.inner_text()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth && dataLayer.length === 2')
+        if preview and width in (390, 1440) and entry == tutorial:
+            page.screenshot(path=preview / f'tutorial-{width}.png', full_page=True)
+        page.locator('#undo').click()
+        assert remaining.inner_text() == '12 units left'
+        packs.locator('#units').fill('37')
+        assert results.all_inner_texts() == ['2-pack × 18','3-pack × 12']
+        assert page.locator('a[href^="mailto:"]').get_attribute('href') == 'mailto:info@amertech.online?subject=StockLogic%20calculator%3A%20one%20stock%20question'
+        check_clicks(page, CALCULATOR)
+    page.goto(tutorial + '&extra=1#gift-sets-after-sale')
+    assert page.locator('#sets .line strong').all_inner_texts() == ['Shop · 5 sets','Warehouse · 3 sets']
+    page.goto(url + '?utm_campaign=unrelated')
+    assert remaining.inner_text() == '1,000 units left'
+    page.goto(url)
     assert results.all_inner_texts() == ['12-pack × 83', '24-pack × 41', '100-pack × 10']
     packs.get_by_role('button', name='Sell one 24-pack').press('Enter')
     assert remaining.inner_text() == '976 units left'
@@ -228,8 +253,8 @@ def main():
         assert page.locator('.actions .button').is_visible()
         page.locator('.pack-link').click()
         assert page.url.endswith('#multipacks') and page.locator('#multipacks picture img').is_visible()
-        page.get_by_text('Try your own numbers').click()
-        assert page.url == BASE + '/' + CALCULATOR and 'divide available units' in page.locator('body').inner_text()
+        page.get_by_text('Try selling a 3-pack').click()
+        assert page.url == BASE + '/' + CALCULATOR + '#golf-balls' and 'divide available units' in page.locator('body').inner_text()
         assert not page.locator('#calculator').is_visible()
         browser.close()
     assert not errors, errors
