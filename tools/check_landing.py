@@ -45,6 +45,9 @@ def check_consent(page):
     url = BASE + '/' + CALCULATOR + '?utm_source=youtube&utm_medium=video&utm_campaign=shopify_multipacks&extra=PRIVATE'
     page.goto(url)
     page.locator('.sale').first.click()
+    page.locator('[aria-controls=sets]').click()
+    page.locator('[data-example=split_stock]').click()
+    page.locator('#example-action').click()
     assert not page.locator('script[src*=googletagmanager]').count() and page.evaluate('!window.dataLayer')
     page.set_viewport_size(dict(width=320,height=780))
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -52,6 +55,9 @@ def check_consent(page):
     page.reload()
     page.evaluate("document.querySelector('#install').addEventListener('click',e=>e.preventDefault())")
     page.locator('#install').click()
+    page.locator('[aria-controls=sets]').click()
+    page.locator('[data-example=separate_sale]').click()
+    page.locator('[aria-controls=packs]').click()
     assert page.evaluate('!window.dataLayer') and not page.locator('script[src*=googletagmanager]').count()
     page.get_by_text('Analytics settings: off').click()
     page.get_by_text('Allow analytics', exact=True).click()
@@ -67,6 +73,7 @@ def check_consent(page):
     page.get_by_text('Decline analytics').click()
     page.locator('[aria-controls=sets]').click()
     page.locator('#shop-a').fill('7')
+    page.locator('[data-example=transfer_boxes]').click()
     page.locator('#install').click()
     assert page.evaluate("window['ga-disable-G-PCQF8J158C'] && !document.cookie.includes('stocklogic_ga=') && dataLayer.filter(x=>x[0]==='event').length===1")
     page.get_by_text('Analytics settings: off').click()
@@ -77,6 +84,8 @@ def check_consent(page):
         protected.route('**/*', local_files)
         protected.add_init_script(f'Object.defineProperty(navigator,"{key}",{{value:{value}}})')
         protected.goto(url)
+        protected.locator('[aria-controls=sets]').click()
+        protected.locator('[data-example=split_stock]').click()
         assert protected.evaluate('!window.dataLayer') and not protected.locator('script[src*=googletagmanager]').count()
         protected.close()
 
@@ -141,12 +150,12 @@ def check_home(page, width, preview):
     assert page.locator('.pack-example').evaluate('async i => {await i.decode(); return i.naturalWidth === 1344}')
     adjust = page.locator('#adjust')
     assert adjust.is_visible()
-    for key, bags, sets in [('Enter', '10', '5 sets'), ('Space', '12', '6 sets')]:
+    assert '6 sets on paper, 0 ready' in page.get_by_role('status').inner_text()
+    for key, boxes, sets in [('Enter', ['1 box', '7 boxes'], '1 set'), ('Space', ['0 boxes', '8 boxes'], '0 sets')]:
         adjust.press(key)
-        assert page.locator('#bags').inner_text() == bags
-        assert page.locator('#try-sets').evaluate('a=>a.hash') == ('#gift-sets' if bags == '12' else '#gift-sets-after-sale')
-        assert page.locator('.stock strong').all_inner_texts() == [sets, '3 sets']
-        assert sets in page.get_by_role('status').inner_text()
+        assert page.locator('.stock span').all_inner_texts() == boxes
+        assert page.locator('.stock strong').all_inner_texts() == [sets, '0 sets']
+        assert page.evaluate("dataLayer.filter(x=>x[1]==='set_example').map(x=>x[2])") == [{'scenario':'split_stock'}]
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     if preview and width in (390, 1440):
         page.locator('#multipacks').screenshot(path=preview / f'multipacks-{width}.png')
@@ -182,19 +191,51 @@ def check_calculator(page, width, preview):
     page.get_by_label('Shop · B in stock').fill('6')
     page.get_by_label('Warehouse · B').fill('5')
     assert counts.all_inner_texts() == ['Shop · 6 sets', 'Warehouse · 5 sets']
-    for sold, expected in [(False, '6'), (True, '5')]:
+    for moved, expected in [(False, '0 sets'), (True, '1 set')]:
         page.goto(BASE + '/')
-        if sold:
+        if moved:
             page.locator('#adjust').click()
         page.locator('.example a').press('Enter')
-        assert page.url == url + ('#gift-sets-after-sale' if sold else '#gift-sets')
-        assert page.locator('[aria-pressed=true]').inner_text() == 'Gift sets by location'
+        assert page.url == url + ('#split-stock-moved' if moved else '#split-stock')
+        assert page.locator('[aria-controls=sets][aria-pressed=true]').is_visible()
         assert not page.locator('#packs').is_visible()
-        assert page.locator('#sets .line strong').all_inner_texts() == [f'Shop · {expected} sets', 'Warehouse · 3 sets']
+        assert counts.all_inner_texts() == ['Shop · ' + expected, 'Warehouse · 0 sets']
+        assert not uses(page) and page.evaluate("!dataLayer.some(x=>x[1]==='set_example')")
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.locator('#sets a').click()
         assert page.url == BASE + '/' + GUIDE + '#how-to-set-up-bundle-inventory-across-shopify-locations'
         assert page.locator(':target').is_visible()
+    campaign = url + '?utm_source=youtube&utm_medium=video&utm_campaign=stocklogic_split_stock'
+    page.goto(campaign + '&extra=PRIVATE#split-stock')
+    assert page.evaluate('dataLayer[3][2].page_location') == campaign
+    assert not uses(page) and counts.all_inner_texts() == ['Shop · 0 sets','Warehouse · 0 sets']
+    page.evaluate("document.querySelector('#install').addEventListener('click', e=>e.preventDefault())")
+    action = page.locator('#example-action')
+    for name, before, after in [('split_stock',[12,0,0,8],[12,1,0,7]),
+                                ('separate_sale',[12,8,10,3],[10,8,10,3]),
+                                ('transfer_boxes',[12,8,10,3],[12,6,10,5])]:
+        page.locator(f'[data-example={name}]').press('Enter')
+        steps = [before, after] if name == 'split_stock' else [after, before, after]
+        for i, stock in enumerate(steps):
+            if i:
+                action.press('Space')
+            assert page.locator('#sets input').evaluate_all('es=>es.map(e=>Number(e.value))') == [2,1,*stock]
+            assert counts.all_inner_texts() == [f"{place} · {n} set"+('s' if n!=1 else '') for place,n in
+                [('Shop',min(stock[0]//2,stock[1])),('Warehouse',min(stock[2]//2,stock[3]))]]
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.locator('#install').click()
+        assert page.evaluate('dataLayer.at(-1)[2].scenario') == name
+    assert page.evaluate("dataLayer.filter(x=>x[1]==='set_example').map(x=>x[2])") == [
+        {'scenario':s} for s in ('split_stock','separate_sale','transfer_boxes')]
+    assert uses(page) == [['event','calculator_use',{'mode':'sets'}]]
+    page.locator('#shop-a').fill('987654')
+    assert not action.is_visible() and not page.locator('#example-note').is_visible()
+    page.locator('#install').click()
+    assert page.evaluate("!('scenario' in dataLayer.at(-1)[2]) && !JSON.stringify(dataLayer).includes('987654')")
+    page.locator('[data-example=separate_sale]').click()
+    page.locator('#restore-stock').press('Enter')
+    assert page.locator('#shop-a').input_value() == '987654' and not action.is_visible()
+    assert page.evaluate("!JSON.stringify(dataLayer).includes('987654')")
     page.goto(BASE + '/')
     page.locator('#multipacks a[href*="calculator"]').click()
     assert page.url == url + '#golf-balls' and page.locator('#packs').is_visible()
@@ -303,6 +344,9 @@ def main():
             print('Page:', path.name, flush=True)
             url = BASE + ('/' if path.name == 'index.html' else '/' + path.name)
             page.goto(url)
+            if path.name in ('index.html', CALCULATOR):
+                version = sha256((ROOT / 'assets/analytics.js').read_bytes()).hexdigest()[:12]
+                assert page.locator('script[src^="/assets/analytics.js"]').get_attribute('src') == f'/assets/analytics.js?v={version}'
             if path in public:
                 assert page.locator('script[src*=googletagmanager]').count() == 1, path
                 assert page.locator('a[href^="https://apps.shopify.com/stocklogic"]').count() == len(EXPECTED.get(path.name, [])), path

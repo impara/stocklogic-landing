@@ -32,7 +32,7 @@
     }
     </script>
     <link rel="stylesheet" href="/assets/analytics.css">
-    <script defer src="/assets/analytics.js"></script>
+    <script defer src="/assets/analytics.js?v=7c695941d473"></script>
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -51,7 +51,7 @@
                 <div>
                     <p class="label">Bundle inventory for Shopify</p>
                     <h1>How many bundles can <span>each location</span> sell?</h1>
-                    <p class="intro">When an item sells on its own, StockLogic updates how many complete sets you can sell at that Shopify-managed location. You choose which locations to sync.</p>
+                    <p class="intro">You have enough coffee and boxes for six gift sets. But can either location pack one? StockLogic updates bundle availability at each Shopify-managed location you choose.</p>
                     <div class="actions">
                         <a class="button" href="https://apps.shopify.com/stocklogic" onclick="trackStockLogicAppStoreClick('hero_cta', this)">Try one bundle for free</a>
                         <a class="watch" href="#demo"><span aria-hidden="true">▶</span> Watch the 49-second demo</a>
@@ -64,11 +64,11 @@
                         <img src="/assets/gift-set.svg" width="158" height="120" alt="">
                     </div>
                     <div class="inventory">
-                        <div class="stock"><div><h3>Shop</h3><p><span id="bags">12</span> bags · 8 boxes</p></div><strong id="sets">6 sets</strong></div>
-                        <div class="stock"><div><h3>Warehouse B</h3><p>10 bags · 3 boxes</p></div><strong>3 sets</strong></div>
-                        <button id="adjust" type="button" hidden>Sell 2 bags at the shop</button>
-                        <p role="status" id="result">Coffee limits the shop to 6 sets. Warehouse B has only 3 boxes.</p>
-                        <a id="try-sets" href="/shopify-inventory-calculator.html#gift-sets">Try this with your own stock</a>
+                        <div class="stock"><div><h3>Shop</h3><p>12 bags · <span id="shop-boxes">0 boxes</span></p></div><strong id="sets">0 sets</strong></div>
+                        <div class="stock"><div><h3>Warehouse</h3><p>0 bags · <span id="warehouse-boxes">8 boxes</span></p></div><strong>0 sets</strong></div>
+                        <button id="adjust" type="button" hidden>Move 1 box to the shop</button>
+                        <p role="status" id="result">6 sets on paper, 0 ready to pack. All the coffee is at the shop. All the boxes are at the warehouse.</p>
+                        <a id="try-sets" href="/shopify-inventory-calculator.html#split-stock">Try these numbers in the calculator</a>
                     </div>
                 </div>
             </div>
@@ -189,17 +189,20 @@
     </div></footer>
     <script>
         const adjust = document.getElementById('adjust');
-        const bags = document.getElementById('bags');
+        let moved = false;
         adjust.hidden = false;
-        adjust.addEventListener('click', () => {
-            const remove = bags.textContent === '12';
-            bags.textContent = remove ? '10' : '12';
-            document.getElementById('try-sets').hash = remove ? 'gift-sets-after-sale' : 'gift-sets';
-            document.getElementById('sets').textContent = remove ? '5 sets' : '6 sets';
-            adjust.textContent = remove ? 'Restore the 2 bags' : 'Sell 2 bags at the shop';
-            document.getElementById('result').textContent = remove
-                ? '10 bags make 5 sets at the shop. Warehouse B still has 3 sets.'
-                : 'Coffee limits the shop to 6 sets. Warehouse B has only 3 boxes.';
+        const result = document.getElementById('result');
+        const initial = result.textContent;
+        adjust.addEventListener('click', event => {
+            moved = !moved;
+            document.getElementById('shop-boxes').textContent = moved ? '1 box' : '0 boxes';
+            document.getElementById('warehouse-boxes').textContent = moved ? '7 boxes' : '8 boxes';
+            document.getElementById('sets').textContent = moved ? '1 set' : '0 sets';
+            document.getElementById('try-sets').hash = moved ? 'split-stock-moved' : 'split-stock';
+            adjust.textContent = moved ? 'Move the box back' : 'Move 1 box to the shop';
+            result.textContent = moved
+                ? 'The shop can now pack 1 set. The warehouse has 7 boxes but no coffee. Same total stock.' : initial;
+            if (event.isTrusted && moved) window.trackSetExample?.('split_stock');
         });
 
     </script>

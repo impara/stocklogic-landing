@@ -9,10 +9,21 @@
   const used = new Set();
   function gtag() { window.dataLayer.push(arguments); }
   function allowed() { return active && !blocked() && !window[disabled]; }
+  const examples = new Set();
+  let scenario;
+  window.trackSetExample = name => {
+    scenario = undefined;
+    if (!allowed() || !['split_stock', 'separate_sale', 'transfer_boxes'].includes(name)) return;
+    scenario = name;
+    if (examples.has(name)) return;
+    examples.add(name);
+    gtag('event', 'set_example', {scenario});
+  };
   window.trackStockLogicAppStoreClick = (location, element) => {
     if (!allowed()) return;
     gtag('event', 'app_store_click', {app: 'stocklogic', location,
-      page_path: window.location.pathname, cta_text: element.textContent.trim()});
+      page_path: window.location.pathname, cta_text: element.textContent.trim(),
+      ...(scenario ? {scenario} : {})});
   };
   window.trackCalculatorUse = mode => {
     if (!allowed() || used.has(mode) || !['packs', 'sets'].includes(mode)) return;
@@ -41,7 +52,7 @@
     const page = new URL(location.pathname, location.origin);
     const query = new URLSearchParams(location.search);
     for (const [name, values] of Object.entries({utm_source: ['youtube'], utm_medium: ['video'],
-      utm_campaign: ['shopify_multipacks', 'stocklogic_gift_sets']})) {
+      utm_campaign: ['shopify_multipacks', 'stocklogic_gift_sets', 'stocklogic_split_stock']})) {
       if (query.getAll(name).length === 1 && values.includes(query.get(name))) page.searchParams.set(name, query.get(name));
     }
     gtag('config', id, {page_location: page.href, page_referrer: document.referrer ? new URL(document.referrer).origin : '',
@@ -54,6 +65,8 @@
     document.head.append(script);
   }
   function stop() {
+    scenario = undefined;
+    examples.clear();
     window[disabled] = true;
     if (active) gtag('consent', 'update', {analytics_storage: 'denied'});
     active = false;
@@ -69,7 +82,7 @@
   panel.setAttribute('aria-label', 'Website analytics');
   // Static markup only. No URL, storage or calculator values are interpolated.
   panel.innerHTML = `<button type="button" aria-expanded="false" aria-controls="analytics-options">Analytics settings</button>
-    <div id="analytics-options" hidden><p>Allow Google Analytics cookies to measure page visits, calculator use and clicks to Shopify? We don’t send the numbers you enter. <a href="/privacy.html#website-analytics">Details</a></p>
+    <div id="analytics-options" hidden><p>Allow Google Analytics cookies to measure visits, stock examples you try, calculator use and clicks to Shopify? We don’t send the numbers you enter. <a href="/privacy.html#website-analytics">Details</a></p>
     <button type="button">Allow analytics</button> <button type="button">Decline analytics</button></div>`;
   document.body.append(panel);
   const [toggle, yes, no] = panel.querySelectorAll('button');

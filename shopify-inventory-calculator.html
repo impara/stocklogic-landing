@@ -35,13 +35,20 @@
     .sale { padding:.55rem .85rem }
     button:disabled { background:#d1dfd7; color:#38554b; cursor:not-allowed }
     #undo { margin-top:1rem }
+    #examples { margin:.7rem 0; gap:.45rem }
+    #examples button { font-size:.96rem; padding:.55rem .85rem; border-color:#76968b }
+    #examples button[aria-pressed=true] { border-color:var(--pine) }
+    #example-note { color:var(--pine); font-weight:650; margin-bottom:.8rem }
+    #example-action { font-size:1rem; padding:.65rem 1rem; margin-bottom:1rem }
+    #restore-stock { background:white; border:1px solid #76968b; color:var(--pine); margin-bottom:1rem; font-size:1rem }
+    #example-action:focus-visible { outline-color:var(--pine) }
     .error { color:#8d2a10; font-weight:650 }
     .next { margin-top:1.5rem; max-width:70ch }
     .next p { margin-bottom:1rem }
     @media(max-width:740px) { .sheet { grid-template-columns:minmax(0,1fr) } .switch button { flex:auto; font-size:1rem; padding:.5rem } }
   </style>
   <link rel="stylesheet" href="/assets/analytics.css">
-  <script defer src="/assets/analytics.js"></script>
+  <script defer src="/assets/analytics.js?v=7c695941d473"></script>
 </head>
 <body>
   <header class="pine"><div class="wrap end" style="padding-block:1rem">
@@ -82,10 +89,19 @@
         <p class="next">Count loose units you can pack to order. Keep sealed packs separate if you can’t split them. <a href="/#multipacks">StockLogic creates new Shopify multipack drafts</a> for eligible products with one tracked variant at a single Shopify-managed shipping location. Products with subscriptions or other selling plans aren’t eligible.</p>
       </section>
       <section id="sets" aria-label="Gift sets by location" hidden>
+        <p>Try a coffee gift set: 2 bags and 1 box. Each example replaces the numbers below.</p>
+        <div id="examples" class="switch" role="group" aria-label="Coffee examples">
+          <button data-example="split_stock" aria-pressed="false">Split stock</button>
+          <button data-example="separate_sale" aria-pressed="false">Sell 2 bags separately</button>
+          <button data-example="transfer_boxes" aria-pressed="false">Move 2 boxes</button>
+        </div>
+        <p id="example-note" role="status" hidden></p>
+        <button id="example-action" hidden></button>
+        <button id="restore-stock" hidden>Restore my numbers</button>
         <div class="sheet">
           <div>
             <h2>Two components per set</h2>
-            <p>Each gift set needs two bags of coffee (A) and one box (B). Replace the numbers with your own recipe and stock at each location.</p>
+            <p>A is coffee and B is the box in these examples. Enter your own recipe and stock to check a different set.</p>
             <div class="fields">
               <label>A per set<input inputmode="numeric" value="2"></label>
               <label>B per set<input inputmode="numeric" value="1"></label>
@@ -110,8 +126,9 @@
   </main>
   <script>
     const calculator = document.getElementById('calculator');
-    const modes = calculator.querySelectorAll('.switch button');
+    const modes = calculator.querySelectorAll('button[aria-controls]');
     function selectMode(mode) {
+      window.trackSetExample?.(null);
       for (const tab of modes) {
         tab.setAttribute('aria-pressed', tab === mode);
         document.getElementById(tab.getAttribute('aria-controls')).hidden = tab !== mode;
@@ -199,10 +216,69 @@
       }
       availability.innerHTML = locationResult('Shop', shopA, shopB) + locationResult('Warehouse', warehouseA, warehouseB);
     }
-    measureEdit(document.getElementById('sets'), showSets, availability);
-    if (location.hash === '#gift-sets' || location.hash === '#gift-sets-after-sale') {
+    const setSection = document.getElementById('sets');
+    const examples = {
+      split_stock: {
+        before: [12, 0, 0, 8], after: [12, 1, 0, 7], action: 'Move 1 box to the shop',
+        start: '6 sets on paper, 0 ready to pack. The shop has all 12 bags and the warehouse has all 8 boxes.',
+        end: 'The shop can now pack 1 set. The warehouse has 7 boxes but no coffee.'
+      },
+      separate_sale: {
+        before: [12, 8, 10, 3], after: [10, 8, 10, 3], action: 'Sell 2 bags at the shop',
+        start: 'The shop can pack 6 sets and the warehouse can pack 3. What if someone buys 2 bags at the shop?',
+        end: 'With 2 bags sold, the shop drops from 6 sets to 5. The warehouse can still pack 3.'
+      },
+      transfer_boxes: {
+        before: [12, 8, 10, 3], after: [12, 6, 10, 5], action: 'Move 2 boxes to the warehouse',
+        start: '9 sets ready. The shop has 2 spare boxes and the warehouse has 4 spare bags.',
+        end: 'Moving 2 boxes to the warehouse takes it from 3 sets to 5. The shop still makes 6. That’s 11 instead of 9.'
+      }
+    };
+    const presets = setSection.querySelectorAll('[data-example]');
+    const note = document.getElementById('example-note');
+    const action = document.getElementById('example-action');
+    const restoreStock = document.getElementById('restore-stock');
+    const setInputs = [...setSection.querySelectorAll('input')];
+    let customValues;
+    function showExample(name, changed, event) {
+      const example = examples[name];
+      const values = [2, 1, ...(changed ? example.after : example.before)];
+      setInputs.forEach((input, i) => { input.value = values[i]; });
+      restoreStock.hidden = !customValues;
+      for (const button of presets) button.setAttribute('aria-pressed', button.dataset.example === name);
+      note.hidden = action.hidden = false;
+      note.textContent = changed ? example.end : example.start;
+      action.textContent = changed ? 'Show starting stock' : example.action;
+      action.onclick = e => showExample(name, !changed, e);
+      showSets();
+      if (event?.isTrusted) {
+        window.trackSetExample?.(name);
+        window.trackCalculatorUse?.('sets');
+      }
+    }
+    for (const button of presets) {
+      button.onclick = event => showExample(button.dataset.example, button.dataset.example !== 'split_stock', event);
+    }
+    function showCustom() {
+      note.hidden = action.hidden = restoreStock.hidden = true;
+      customValues = setInputs.map(input => input.value);
+      for (const button of presets) button.setAttribute('aria-pressed', 'false');
+      window.trackSetExample?.(null);
+      showSets();
+    }
+    restoreStock.onclick = () => {
+      setInputs.forEach((input, i) => { input.value = customValues[i]; });
+      showCustom();
+      setInputs[0].focus();
+    };
+    measureEdit(setSection, showCustom, availability);
+    const entry = location.hash;
+    if (entry === '#split-stock' || entry === '#split-stock-moved') {
       selectMode(calculator.querySelector('[aria-controls="sets"]'));
-      if (location.hash === '#gift-sets-after-sale') document.getElementById('shop-a').value = '10';
+      showExample('split_stock', entry === '#split-stock-moved');
+    } else if (entry === '#gift-sets' || entry === '#gift-sets-after-sale') {
+      selectMode(calculator.querySelector('[aria-controls="sets"]'));
+      if (entry === '#gift-sets-after-sale') showExample('separate_sale', true);
     } else if (location.hash === '#golf-balls' || new URLSearchParams(location.search).get('utm_campaign') === 'shopify_multipacks') {
       // Match the homepage and the existing YouTube tutorial without changing its link.
       units.value = '12';
