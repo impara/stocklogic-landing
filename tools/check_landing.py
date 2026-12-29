@@ -6,12 +6,18 @@ from pathlib import Path
 import sys
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
+from seo_index import BASE_URL, discover_pages
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://stocklogic.test'
 GUIDE = 'shopify-multi-location-bundle-inventory-setup.html'
 CALCULATOR = 'shopify-inventory-calculator.html'
 EXPECTED = {
+    'blog.html': ['nav_install', 'hero_cta'],
+    'blog-bundle-inventory.html': ['nav_install', 'hero_cta'],
+    'blog-bundles-app-vs-third-party.html': ['nav_install', 'hero_cta', 'pricing_free'],
+    'blog-loop-safe-inventory.html': ['nav_install', 'hero_cta'],
+    'blog-prevent-overselling.html': ['nav_install', 'hero_cta'],
     CALCULATOR: ['calculator_cta'],
     'index.html': ['nav_install', 'hero_cta', 'multipacks_cta', 'pricing_free', 'pricing_growth', 'final_cta'],
     GUIDE: ['nav_install', 'guide_inline', 'footer_install'],
@@ -119,6 +125,15 @@ def check_home(page, width, preview):
 
 def check_calculator(page, width, preview):
     url = BASE + '/' + CALCULATOR
+    page.goto(BASE + '/' + GUIDE)
+    assert 'only 9 sets are ready to pack' in page.locator('main').inner_text()
+    page.get_by_role('link', name='Try these counts in the bundle calculator').click()
+    assert page.url == url + '#gift-sets'
+    counts = page.locator('#sets .line strong')
+    assert counts.all_inner_texts() == ['Shop · 6 sets', 'Warehouse · 3 sets']
+    page.get_by_label('Shop · B in stock').fill('6')
+    page.get_by_label('Warehouse · B').fill('5')
+    assert counts.all_inner_texts() == ['Shop · 6 sets', 'Warehouse · 5 sets']
     for sold, expected in [(False, '6'), (True, '5')]:
         page.goto(BASE + '/')
         if sold:
@@ -164,6 +179,11 @@ def check_calculator(page, width, preview):
     assert remaining.inner_text() == '1,000 units left'
     page.goto(url)
     assert results.all_inner_texts() == ['12-pack × 83', '24-pack × 41', '100-pack × 10']
+    assert 'Sell one 100-pack' in page.locator('#pack-example').inner_text()
+    packs.get_by_role('button', name='Sell one 100-pack').click()
+    assert remaining.inner_text() == '900 units left'
+    assert results.all_inner_texts() == ['12-pack × 75', '24-pack × 37', '100-pack × 9']
+    page.locator('#undo').click()
     packs.get_by_role('button', name='Sell one 24-pack').press('Enter')
     assert remaining.inner_text() == '976 units left'
     assert results.all_inner_texts() == ['12-pack × 81', '24-pack × 40', '100-pack × 9']
@@ -217,6 +237,9 @@ def main():
     if preview:
         preview.mkdir(parents=True, exist_ok=True)
     pages = sorted(ROOT.glob('*.html'))
+    public = {p.path: p.loc for p in discover_pages()}
+    assert len(public) == 13
+    inbound = {urlsplit(loc).path: set() for loc in public.values()}
     widths = (320, 390, 768, 851, 1440)
     errors: list[str] = []
     with sync_playwright() as pw:
@@ -226,8 +249,18 @@ def main():
         page.route('**/*', local_files)
         page.on('pageerror', lambda e: errors.append(str(e)))
         for path in pages:
+            print('Page:', path.name, flush=True)
             url = BASE + ('/' if path.name == 'index.html' else '/' + path.name)
             page.goto(url)
+            if path in public:
+                assert page.locator('link[rel=canonical]').get_attribute('href') == public[path], path
+                assert page.locator('h1').count() == 1, path
+                for href in page.locator('a[href]').evaluate_all('links => links.map(a => a.href)'):
+                    link = urlsplit(href)
+                    if link.hostname in (urlsplit(BASE).hostname, urlsplit(BASE_URL).hostname) and (link.path == '/' or link.path.endswith('.html')):
+                        assert link.path in inbound, (path, href)
+                        if path.name != 'resources.html' and public[path] != BASE_URL + link.path:
+                            inbound[link.path].add(path.name)
             assert page.locator('link[rel=icon]').get_attribute('href') == '/assets/stocklogic-icon.svg'
             assert page.locator('a[href="/"] img[alt^=StockLogic]').count() == 1, path
             page.evaluate('Promise.all(Array.from(document.images, i => {i.loading="eager";return i.decode()}))')
@@ -238,7 +271,9 @@ def main():
                     errors.append(f'{path.name} at {w}px: {extra}px overflow')
             if path.name in EXPECTED:
                 check_clicks(page, path.name)
+        assert all(inbound.values()), [url for url, sources in inbound.items() if not sources]
         for w in widths:
+            print('Journeys:', w, flush=True)
             page.set_viewport_size(dict(width=w, height=900))
             page.goto(BASE + '/')
             check_home(page, w, preview)

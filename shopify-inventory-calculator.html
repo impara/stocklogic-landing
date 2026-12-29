@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shopify multipack and bundle inventory calculator | StockLogic</title>
-  <meta name="description" content="Try a sale from shared stock, or find out how many complete gift sets each location can pack. Use your own counts without connecting your Shopify store.">
+  <meta name="description" content="Sell singles and multipacks from the same stock? Simulate a pack sale or calculate complete gift sets by Shopify location without connecting your store.">
   <link rel="canonical" href="https://stocklogic.amertech.online/shopify-inventory-calculator.html">
   <link rel="icon" type="image/svg+xml" href="/assets/stocklogic-icon.svg">
-  <link rel="stylesheet" href="/assets/home.css?v=a54abf29ff44">
+  <link rel="stylesheet" href="/assets/home.css?v=438481fcaead">
   <style>
     .wrap { max-width:1100px }
     main { padding-block:clamp(1.75rem,5vw,4rem) }
@@ -56,7 +56,7 @@
   </div></header>
   <main class="wrap">
     <p class="label">Free Shopify inventory calculator</p>
-    <h1>How many packs or sets can you sell?</h1>
+    <h1>How many multipacks or gift sets can you sell?</h1>
     <p>Use your available stock after any reserves. These estimates don’t change your store.</p>
     <noscript><p>To estimate packs, divide available units by the pack size and round down. For sets, do this for each component at one location and take the lowest result. Enable JavaScript to try your own numbers.</p></noscript>
     <div id="calculator" hidden>
@@ -67,8 +67,8 @@
       <section id="packs" aria-label="Multipacks">
         <div class="sheet">
           <div>
-            <h2>One item, shared stock</h2>
-            <p id="pack-example">Try selling a 24-pack from 1,000 loose golf balls, or enter your own numbers.</p>
+            <h2>Singles and multipacks from the same stock</h2>
+            <p id="pack-example">Sell one 100-pack from 1,000 loose golf balls. The 900 left can fill 75 packs of 12 or 37 packs of 24. Try it below, or enter your own numbers.</p>
             <div class="fields">
               <label>Loose units<input id="units" inputmode="numeric" value="1000"></label>
               <label>Pack size A<input inputmode="numeric" value="12"></label>
@@ -85,7 +85,7 @@
             <p class="hint">Each row uses the same stock. Choose one size at a time. Don’t add the totals together.</p>
           </div>
         </div>
-        <p class="next">This works for loose units packed to order, not separately stocked packs. StockLogic creates Shopify multipack drafts for eligible items with one tracked variant at a single Shopify-managed shipping location.</p>
+        <p class="next">Count loose units you can pack to order. Keep sealed packs separate if you can’t split them. <a href="/#multipacks">StockLogic creates new Shopify multipack drafts</a> for eligible products with one tracked variant at a single Shopify-managed shipping location. Products with subscriptions or other selling plans aren’t eligible.</p>
       </section>
       <section id="sets" aria-label="Gift sets by location" hidden>
         <div class="sheet">

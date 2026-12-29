@@ -5,6 +5,11 @@ header a.logo, header a.brand { display: block; line-height: 0; }
 header .logo img, header .brand img { width: clamp(124px, 24vw, 165px); height: auto; }
 header a.btn, header .header-cta { min-height: 44px; box-sizing: border-box; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.reading { max-width: 860px; padding-block: clamp(2rem, 5vw, 4rem); }
+.reading > * + * { margin-top: 1.25rem; }
+.reading h2 { margin-top: 2.25rem; font-size: clamp(1.45rem, 3vw, 2rem); }
+.reading .mint { padding: 1.25rem; border-radius: .75rem; }
+.reading li + li { margin-top: .75rem; }
 @media (max-width: 520px) {
     header a.btn, header .header-cta { padding: .65rem .8rem; font-size: .9rem; }
     header .flex .flex { width: 100%; justify-content: space-between; }

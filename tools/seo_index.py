@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate and validate Duplicate Guard static SEO discovery surfaces.
+"""Generate and validate StockLogic static SEO discovery surfaces.
 
 This keeps XML discovery (sitemap.xml) and crawlable internal discovery
 (resources.html) in sync from the same source: canonical, indexable HTML files.
@@ -190,6 +190,10 @@ def main() -> int:
     args = parser.parse_args()
 
     pages = discover_pages()
+    for page in pages:
+        if page.canonical != page.loc:
+            print(f"Missing or incorrect canonical: {page.path.name}")
+            return 1
     sitemap = generate_sitemap(pages)
     resources = generate_resources(pages)
 

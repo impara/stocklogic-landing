@@ -91,8 +91,8 @@ a { color: var(--primary); }
 </ul>
 <p>It is also worth checking whether your theme, bundle app, preorder app, subscription app, fulfillment flow, POS setup, or other sales channel changes how inventory is reserved or deducted. Shared inventory rules are most reliable when they are tested against the actual order flow your store uses.</p>
 <h2>Where StockLogic can fit</h2>
-<p>StockLogic can help merchants model Shopify products where several sellable items draw from one shared inventory source using defined quantities.</p>
-<p>For a perfume decant workflow, that means connecting each sellable variant to the real inventory it consumes. Instead of treating 2ml, 5ml, and 10ml decants as unrelated stock counts, merchants can model them as different deductions from the same 100ml master source.</p>
+<p>For fixed pours, use whole inventory units. If one unit represents 1 ml, a 100 ml bottle starts at 100 units before any allowance for spillage. StockLogic doesn’t measure liquid or convert bottle counts to milliliters.</p>
+<p>In <a href="/shopify-multi-location-bundle-inventory-setup.html">Bundle Sync</a>, each pour size needs a separate parent variant and a fixed recipe at an enabled Shopify-managed location. To check the math in the <a href="/shopify-inventory-calculator.html">shared stock calculator</a>, enter 100 loose units and sizes 2, 5 and 10. The calculator only simulates the quantities.</p>
 <p>The basic structure looks like this:</p>
 <ul>
 <li>one master inventory source for the fragrance, such as 100ml available</li>

@@ -92,30 +92,31 @@
 
     <section class="blog-index">
         <div class="container">
-            <h2>Blog</h2>
+            <h1>Shopify bundle inventory guides</h1>
+            <p><a href="/shopify-inventory-calculator.html">Simulate a multipack sale</a> or <a href="/shopify-multi-location-bundle-inventory-setup.html">check how many sets each location can pack</a>.</p>
             <div class="post-list">
                 <a href="/blog-bundle-inventory.html" class="post-card">
-                    <h3>Shopify Bundle Inventory: How It Actually Works (And Where It Fails)</h3>
-                    <p>Learn how Shopify bundle inventory tracking really works, the 4 failure modes most merchants hit, and how to prevent overselling before it costs you customers.</p>
+                    <h3>How to calculate Shopify bundle inventory</h3>
+                    <p>Find the limiting component and see how selling it separately changes the number of complete sets.</p>
                     <span class="read-more">Read more →</span>
                 </a>
                 <a href="/blog-prevent-overselling.html" class="post-card">
-                    <h3>How to Prevent Bundle Overselling on Shopify</h3>
-                    <p>Why bundle overselling happens and the proven steps to prevent it — with or without a paid app. Complete checklist and what to look for in a third-party app.</p>
+                    <h3>How to reduce bundle overselling on Shopify</h3>
+                    <p>Test the last available unit, a restock and an order assigned to another location.</p>
                     <span class="read-more">Read more →</span>
                 </a>
                 <a href="/blog-loop-safe-inventory.html" class="post-card">
-                    <h3>What Is Loop-Safe Inventory? Why It Matters for Shopify Bundles</h3>
-                    <p>How inventory loops happen, how to detect them, and what "loop-safe" means architecturally. Plus questions to ask before choosing a bundle app.</p>
+                    <h3>Why does my Shopify inventory keep changing?</h3>
+                    <p>Trace a stock change and distinguish an inventory loop from a normal bundle update.</p>
                     <span class="read-more">Read more →</span>
                 </a>
                 <a href="/blog-bundles-app-vs-third-party.html" class="post-card">
-                    <h3>Shopify Bundles App vs Third-Party Apps: Which Is Right for Your Store?</h3>
-                    <p>Honest, technical comparison: what the native app does well, where it falls short, and how to decide if a third-party solution is worth it.</p>
+                    <h3>Shopify Bundles or a third-party inventory app?</h3>
+                    <p>Choose based on how you pack, where you keep stock and what your picking team needs to see.</p>
                     <span class="read-more">Read more →</span>
                 </a>
                 <a href="#inventory-mess" class="post-card">
-                    <h3>Why Your Shopify Bundle Inventory is a Mess (and How to Fix It)</h3>
+                    <h3>Why bundle counts drift</h3>
                     <p>Learn why bundle availability drifts from component stock and how location-aware inventory rules reduce manual corrections.</p>
                     <span class="read-more">Read more →</span>
                 </a>
@@ -125,7 +126,7 @@
 
     <article id="inventory-mess">
         <div class="container">
-            <h1>Why Your Shopify Bundle Inventory is a Mess (and How to Fix It)</h1>
+            <h2>Why bundle counts drift</h2>
             <p class="lead">Bundle inventory becomes difficult when one sellable product depends on several component quantities, especially when those quantities differ by location.</p>
             
             <p>If bundle availability is maintained separately from component stock, every sale, return, transfer, or manual adjustment can create another mismatch.</p>
@@ -147,7 +148,7 @@
             <h2>Keep inventory logic separate from storefront presentation</h2>
             <p>Some merchants need bundle widgets or build-your-own experiences in the storefront. Others already have the product pages they want and only need inventory synchronization. A backend-only tool avoids adding theme code when no storefront bundle builder is required.</p>
             
-            <p>StockLogic keeps the original Shopify order intact. It does not add hidden products, component lines, or zero-value line items to customer orders.</p>
+            <p>For a fixed recipe, StockLogic Bundle Sync keeps the original order line intact. It does not add component lines to the order. Shopify Multipacks creates a separate draft product and uses Shopify’s own bundle handling.</p>
 
             <h2 id="byok">The location-aware calculation</h2>
             <p>Suppose a Starter Kit uses 3 bottles, 2 towels, and 1 bag. Warehouse A can build 6 kits, while Warehouse B can build 2. A single store-wide bundle quantity cannot represent both locations correctly.</p>
@@ -167,7 +168,7 @@
                 <li><strong>Per-location availability:</strong> Each enabled Shopify-managed location is calculated independently.</li>
                 <li><strong>Fulfillment-aware deductions:</strong> Components follow Shopify's assigned location, including supported moves and splits.</li>
                 <li><strong>Loop-safe updates:</strong> Concurrency checks reduce the risk of one inventory update overwriting a newer value.</li>
-                <li><strong>Visible activity:</strong> The activity log records the component, location, calculation, and operations that need attention.</li>
+                <li><strong>Visible activity:</strong> Review the Sync Log by location when a count needs attention.</li>
             </ul>
 
             <div class="cta-box">
