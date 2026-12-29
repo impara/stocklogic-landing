@@ -156,6 +156,8 @@ h1 {{ color: var(--primary-dark); font-size: clamp(2rem, 5vw, 3rem); line-height
 </style>
 <link rel="icon" type="image/svg+xml" href="/assets/stocklogic-icon.svg">
 <link rel="stylesheet" href="/assets/brand.css">
+<link rel="stylesheet" href="/assets/analytics.css">
+<script defer src="/assets/analytics.js"></script>
 </head>
 <body>
 <header class=\"site-header\">

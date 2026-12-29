@@ -13,6 +13,10 @@ BASE = 'https://stocklogic.test'
 GUIDE = 'shopify-multi-location-bundle-inventory-setup.html'
 CALCULATOR = 'shopify-inventory-calculator.html'
 EXPECTED = {
+    'resources.html': ['nav_install'],
+    'shopify-perfume-decant-shared-inventory.html': ['nav_install', 'guide_inline'],
+    'stocklogic-shopify-community-merchant-fixed-variant-pair-bundles.html': ['nav_install'],
+    'stocklogic-shopify-community-merchant-shopify-bundles-incorrect-component-inventory.html': ['nav_install'],
     'blog.html': ['nav_install', 'hero_cta'],
     'blog-bundle-inventory.html': ['nav_install', 'hero_cta'],
     'blog-bundles-app-vs-third-party.html': ['nav_install', 'hero_cta', 'pricing_free'],
@@ -31,6 +35,50 @@ def local_files(route):
         route.fulfill(path=path)
     else:
         route.abort()
+
+
+def uses(page):
+    return page.evaluate("(window.dataLayer || []).filter(x=>x[0]==='event' && x[1]==='calculator_use').map(x=>Array.from(x))")
+
+
+def check_consent(page):
+    url = BASE + '/' + CALCULATOR + '?utm_source=youtube&utm_medium=video&utm_campaign=shopify_multipacks&extra=PRIVATE'
+    page.goto(url)
+    page.locator('.sale').first.click()
+    assert not page.locator('script[src*=googletagmanager]').count() and page.evaluate('!window.dataLayer')
+    page.set_viewport_size(dict(width=320,height=780))
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.get_by_role('button', name='Decline analytics').click()
+    page.reload()
+    page.evaluate("document.querySelector('#install').addEventListener('click',e=>e.preventDefault())")
+    page.locator('#install').click()
+    assert page.evaluate('!window.dataLayer') and not page.locator('script[src*=googletagmanager]').count()
+    page.get_by_text('Analytics settings: off').click()
+    page.get_by_text('Allow analytics', exact=True).click()
+    assert page.evaluate("dataLayer[0][2].analytics_storage==='denied' && dataLayer[1][2].analytics_storage==='granted'")
+    assert page.evaluate('dataLayer[3][2].page_location') == url.split('&extra')[0]
+    assert not uses(page)
+    page.locator('#units').fill('bad')
+    assert not uses(page)
+    page.locator('#units').fill('123456')
+    assert uses(page) == [['event', 'calculator_use', {'mode':'packs'}]]
+    page.evaluate("document.cookie='stocklogic_ga=example; Path=/; Secure'")
+    page.get_by_text('Analytics settings: on').click()
+    page.get_by_text('Decline analytics').click()
+    page.locator('[aria-controls=sets]').click()
+    page.locator('#shop-a').fill('7')
+    page.locator('#install').click()
+    assert page.evaluate("window['ga-disable-G-PCQF8J158C'] && !document.cookie.includes('stocklogic_ga=') && dataLayer.filter(x=>x[0]==='event').length===1")
+    page.get_by_text('Analytics settings: off').click()
+    page.get_by_text('Allow analytics', exact=True).click()
+    assert page.locator('script[src*=googletagmanager]').count() == 1
+    for key, value in [('doNotTrack', "'1'"), ('globalPrivacyControl', 'true')]:
+        protected = page.context.new_page()
+        protected.route('**/*', local_files)
+        protected.add_init_script(f'Object.defineProperty(navigator,"{key}",{{value:{value}}})')
+        protected.goto(url)
+        assert protected.evaluate('!window.dataLayer') and not protected.locator('script[src*=googletagmanager]').count()
+        protected.close()
 
 
 def check_clicks(page, name):
@@ -54,7 +102,7 @@ def check_clicks(page, name):
 def check_home(page, width, preview):
     # A cached pre-Multipacks stylesheet leaves the 1344px illustration at full width.
     version = sha256((ROOT / 'assets/home.css').read_bytes()).hexdigest()[:12]
-    assert page.locator('link[rel=stylesheet]').get_attribute('href') == f'/assets/home.css?v={version}'
+    assert page.locator('link[rel=stylesheet][href^="/assets/home.css"]').get_attribute('href') == f'/assets/home.css?v={version}'
     assert page.locator('.pack-example').evaluate('img => img.width <= img.parentElement.clientWidth')
     assert page.locator('iframe').count() == 0
     assert page.locator('h1').count() == 1
@@ -164,7 +212,8 @@ def check_calculator(page, width, preview):
         assert remaining.inner_text() == '9 units left'
         assert results.all_inner_texts() == ['2-pack × 4', '3-pack × 3']
         assert '1 left over' in packs.locator('small').first.inner_text()
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth && dataLayer.length === 2')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        assert uses(page) == [['event', 'calculator_use', {'mode':'packs'}]]
         if preview and width in (390, 1440) and entry == tutorial:
             page.screenshot(path=preview / f'tutorial-{width}.png', full_page=True)
         page.locator('#undo').click()
@@ -175,6 +224,7 @@ def check_calculator(page, width, preview):
         check_clicks(page, CALCULATOR)
     page.goto(tutorial + '&extra=1#gift-sets-after-sale')
     assert page.locator('#sets .line strong').all_inner_texts() == ['Shop · 5 sets','Warehouse · 3 sets']
+    assert not uses(page)
     page.goto(url + '?utm_campaign=unrelated')
     assert remaining.inner_text() == '1,000 units left'
     page.goto(url)
@@ -229,7 +279,7 @@ def check_calculator(page, width, preview):
     sets.get_by_label('Warehouse · B').fill('0')
     assert lines.all_inner_texts() == ['Shop · 4 sets', 'Warehouse · 0 sets']
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    assert page.evaluate('dataLayer.length') == 2  # js/config only; no input or simulated sale events
+    assert uses(page) == [['event', 'calculator_use', {'mode': mode}] for mode in ('packs', 'sets')]
 
 
 def main():
@@ -244,15 +294,18 @@ def main():
     errors: list[str] = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel='chromium', headless=True, chromium_sandbox=True)
-        page = browser.new_page(offline=True)
-        page.set_default_timeout(4000)
+        page = browser.new_context(offline=True, service_workers='block').new_page()
+        page.set_default_timeout(12000)
         page.route('**/*', local_files)
         page.on('pageerror', lambda e: errors.append(str(e)))
+        check_consent(page)
         for path in pages:
             print('Page:', path.name, flush=True)
             url = BASE + ('/' if path.name == 'index.html' else '/' + path.name)
             page.goto(url)
             if path in public:
+                assert page.locator('script[src*=googletagmanager]').count() == 1, path
+                assert page.locator('a[href^="https://apps.shopify.com/stocklogic"]').count() == len(EXPECTED.get(path.name, [])), path
                 assert page.locator('link[rel=canonical]').get_attribute('href') == public[path], path
                 assert page.locator('h1').count() == 1, path
                 for href in page.locator('a[href]').evaluate_all('links => links.map(a => a.href)'):

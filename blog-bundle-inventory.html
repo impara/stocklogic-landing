@@ -12,17 +12,8 @@
   <link rel="icon" type="image/svg+xml" href="/assets/stocklogic-icon.svg">
   <link rel="stylesheet" href="/assets/home.css?v=438481fcaead">
   <link rel="stylesheet" href="/assets/brand.css?v=98ced3dc28e5">
-  <!-- Existing GA4 property script; Google changes this file in place. -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PCQF8J158C"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'G-PCQF8J158C');
-    function trackStockLogicAppStoreClick(location, element) {
-      gtag('event', 'app_store_click', {app:'stocklogic', location, page_path:window.location.pathname, cta_text:element.textContent.trim()});
-    }
-  </script>
+  <link rel="stylesheet" href="/assets/analytics.css">
+  <script defer src="/assets/analytics.js"></script>
 </head>
 <body>
   <header class="pine"><nav class="wrap">

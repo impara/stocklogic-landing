@@ -40,14 +40,8 @@
     .next p { margin-bottom:1rem }
     @media(max-width:740px) { .sheet { grid-template-columns:minmax(0,1fr) } .switch button { flex:auto; font-size:1rem; padding:.5rem } }
   </style>
-  <!-- Same GA4 tag as the homepage. Google updates the property script in place. -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PCQF8J158C"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'G-PCQF8J158C');
-  </script>
+  <link rel="stylesheet" href="/assets/analytics.css">
+  <script defer src="/assets/analytics.js"></script>
 </head>
 <body>
   <header class="pine"><div class="wrap end" style="padding-block:1rem">
@@ -167,11 +161,25 @@
         const button = row.querySelector('button');
         button.setAttribute('aria-label', `Sell one ${size}-pack`);
         button.disabled = count === 0;
-        button.onclick = () => { sold += size; showPacks(); };
+        button.onclick = event => {
+          sold += size;
+          showPacks();
+          if (event.isTrusted) window.trackCalculatorUse?.('packs');
+        };
       });
     }
     function resetSales() { sold = 0; showPacks(); }
-    document.getElementById('packs').oninput = resetSales;
+    function measureEdit(section, update, output) {
+      section.oninput = event => {
+        const before = output.textContent;
+        update();
+        if (event.isTrusted && event.target instanceof HTMLInputElement && !section.hidden &&
+            output.textContent !== before && !output.classList.contains('error') && output.childElementCount) {
+          window.trackCalculatorUse?.(section.id);
+        }
+      };
+    }
+    measureEdit(document.getElementById('packs'), resetSales, options);
     undo.onclick = resetSales;
     const availability = document.getElementById('availability');
     function showSets() {
@@ -191,7 +199,7 @@
       }
       availability.innerHTML = locationResult('Shop', shopA, shopB) + locationResult('Warehouse', warehouseA, warehouseB);
     }
-    document.getElementById('sets').oninput = showSets;
+    measureEdit(document.getElementById('sets'), showSets, availability);
     if (location.hash === '#gift-sets' || location.hash === '#gift-sets-after-sale') {
       selectMode(calculator.querySelector('[aria-controls="sets"]'));
       if (location.hash === '#gift-sets-after-sale') document.getElementById('shop-a').value = '10';
@@ -206,9 +214,6 @@
     showPacks();
     showSets();
     calculator.hidden = false;
-    document.getElementById('install').onclick = event => {
-      gtag('event', 'app_store_click', {app:'stocklogic', location:'calculator_cta', page_path:window.location.pathname, cta_text:event.currentTarget.textContent.trim()});
-    };
   </script>
 </body>
 </html>
